@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ImagenAI — Fotos e Vídeos com Inteligência Artificial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+:root{
+  --bg:#06060f;
+  --surface:rgba(255,255,255,0.04);
+  --border:rgba(255,255,255,0.08);
+  --border2:rgba(255,255,255,0.14);
+  --text:#f0f0ff;
+  --muted:#8888aa;
+  --purple:#a855f7;
+  --purple2:#7c3aed;
+  --pink:#ec4899;
+  --blue:#3b82f6;
+  --green:#22c55e;
+  --radius:16px;
+}
+
+html{scroll-behavior:smooth}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  font-size:15px;
+  overflow-x:hidden;
+  line-height:1.6;
+}
+
+/* ── NOISE TEXTURE ── */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:16px 40px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(6,6,15,0.75);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.logo{
+  font-size:20px;font-weight:800;letter-spacing:-.5px;
+  background:linear-gradient(90deg,#c084fc,#f472b6,#818cf8);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.logo span{font-weight:300;opacity:.7}
+.nav-links{display:flex;gap:28px;align-items:center}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+.nav-cta{
+  padding:8px 20px;border-radius:50px;
+  background:linear-gradient(135deg,var(--purple2),var(--pink));
+  color:#fff;font-weight:600;font-size:13px;text-decoration:none;
+  transition:transform .2s,box-shadow .2s;
+  box-shadow:0 4px 20px rgba(168,85,247,.3);
+}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(168,85,247,.45)}
+
+/* ── GRID BG ── */
+.grid-bg{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(168,85,247,0.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(168,85,247,0.06) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,black 30%,transparent 100%);
+}
+
+/* ── HERO ── */
+.hero{
+  position:relative;
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;
+  padding:120px 20px 80px;
+  overflow:hidden;
+}
+
+/* Orbs */
+.orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none}
+.orb1{width:500px;height:500px;background:rgba(124,58,237,.22);top:-100px;left:-100px}
+.orb2{width:400px;height:400px;background:rgba(236,72,153,.15);top:-50px;right:-80px}
+.orb3{width:350px;height:350px;background:rgba(59,130,246,.12);bottom:0;left:50%}
+
+.hero-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 16px;border-radius:50px;
+  background:rgba(168,85,247,.12);
+  border:1px solid rgba(168,85,247,.3);
+  font-size:12px;font-weight:600;color:#c084fc;
+  letter-spacing:.5px;text-transform:uppercase;
+  margin-bottom:24px;
+  animation:badge-in .6s ease-out;
+}
+@keyframes badge-in{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+
+.hero h1{
+  font-size:clamp(36px,6vw,72px);
+  font-weight:900;
+  line-height:1.05;
+  letter-spacing:-2px;
+  margin-bottom:20px;
+  animation:hero-in .7s .1s both;
+}
+@keyframes hero-in{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+.gradient-text{
+  background:linear-gradient(135deg,#c084fc 0%,#f472b6 40%,#818cf8 80%,#38bdf8 100%);
+  background-size:200% auto;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  animation:shimmer 4s linear infinite;
+}
+@keyframes shimmer{0%{background-position:0% center}100%{background-position:200% center}}
+
+.hero-sub{
+  font-size:clamp(15px,2vw,19px);
+  color:var(--muted);
+  max-width:560px;
+  margin:0 auto 40px;
+  font-weight:400;
+  animation:hero-in .7s .2s both;
+}
+
+.hero-btns{
+  display:flex;gap:12px;flex-wrap:wrap;justify-content:center;
+  animation:hero-in .7s .3s both;
+}
+.btn-primary{
+  padding:14px 32px;border-radius:50px;
+  background:linear-gradient(135deg,var(--purple2),var(--pink));
+  color:#fff;font-weight:700;font-size:15px;text-decoration:none;
+  box-shadow:0 8px 30px rgba(168,85,247,.35);
+  transition:transform .2s,box-shadow .2s;
+  display:flex;align-items:center;gap:8px;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(168,85,247,.5)}
+.btn-secondary{
+  padding:14px 32px;border-radius:50px;
+  background:var(--surface);
+  border:1px solid var(--border2);
+  color:var(--text);font-weight:600;font-size:15px;text-decoration:none;
+  transition:background .2s,border-color .2s;
+  display:flex;align-items:center;gap:8px;
+}
+.btn-secondary:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22)}
+
+/* ── STATS BAR ── */
+.stats{
+  display:flex;gap:0;
+  background:rgba(255,255,255,.03);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;
+  max-width:700px;
+  margin:60px auto 0;
+  animation:hero-in .7s .4s both;
+}
+.stat{
+  flex:1;padding:20px 24px;text-align:center;
+  border-right:1px solid var(--border);
+}
+.stat:last-child{border-right:none}
+.stat-n{font-size:28px;font-weight:800;line-height:1}
+.stat-l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+
+/* ── SECTION ── */
+section{padding:100px 20px;position:relative;z-index:1}
+.container{max-width:1100px;margin:0 auto}
+.section-label{
+  font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--purple);margin-bottom:12px;text-align:center;
+}
+.section-title{
+  font-size:clamp(28px,4vw,46px);font-weight:800;
+  text-align:center;letter-spacing:-1px;line-height:1.15;
+  margin-bottom:16px;
+}
+.section-sub{
+  font-size:16px;color:var(--muted);text-align:center;
+  max-width:540px;margin:0 auto 60px;
+}
+
+/* ── SERVICES GRID ── */
+.services-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:16px;
+}
+.service-card{
+  padding:28px 24px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+  cursor:default;position:relative;overflow:hidden;
+}
+.service-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--card-color,#a855f7)10 0%,transparent 60%);
+  opacity:0;transition:opacity .3s;
+}
+.service-card:hover{transform:translateY(-4px);border-color:var(--border2);box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.service-card:hover::before{opacity:1}
+.service-icon{
+  width:48px;height:48px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;margin-bottom:16px;
+  background:linear-gradient(135deg,rgba(168,85,247,.2),rgba(168,85,247,.05));
+  border:1px solid rgba(168,85,247,.25);
+  position:relative;
+}
+.s-purple .service-icon{background:linear-gradient(135deg,rgba(168,85,247,.2),rgba(168,85,247,.05));border-color:rgba(168,85,247,.3)}
+.s-pink   .service-icon{background:linear-gradient(135deg,rgba(236,72,153,.2),rgba(236,72,153,.05));border-color:rgba(236,72,153,.3)}
+.s-blue   .service-icon{background:linear-gradient(135deg,rgba(59,130,246,.2),rgba(59,130,246,.05));border-color:rgba(59,130,246,.3)}
+.s-green  .service-icon{background:linear-gradient(135deg,rgba(34,197,94,.2),rgba(34,197,94,.05));border-color:rgba(34,197,94,.3)}
+.service-card h3{font-size:17px;font-weight:700;margin-bottom:8px}
+.service-card p{color:var(--muted);font-size:13px;line-height:1.6}
+.service-tag{
+  display:inline-block;margin-top:16px;
+  padding:4px 12px;border-radius:50px;
+  font-size:11px;font-weight:600;letter-spacing:.3px;
+}
+.s-purple .service-tag{background:rgba(168,85,247,.15);color:#c084fc}
+.s-pink   .service-tag{background:rgba(236,72,153,.15);color:#f472b6}
+.s-blue   .service-tag{background:rgba(59,130,246,.15);color:#60a5fa}
+.s-green  .service-tag{background:rgba(34,197,94,.15);color:#4ade80}
+
+/* ── HOW IT WORKS ── */
+.steps{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:0;position:relative;
+  counter-reset:step;
+}
+.steps::before{
+  content:'';position:absolute;top:28px;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--border2),var(--border2),transparent);
+}
+.step{
+  text-align:center;padding:0 24px;position:relative;
+  counter-increment:step;
+}
+.step-num{
+  width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(135deg,var(--purple2),var(--pink));
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 20px;
+  font-size:20px;font-weight:800;
+  box-shadow:0 8px 24px rgba(124,58,237,.4);
+  position:relative;z-index:1;
+}
+.step h3{font-size:16px;font-weight:700;margin-bottom:8px}
+.step p{color:var(--muted);font-size:13px}
+
+/* ── PRICING ── */
+.pricing-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:20px;max-width:960px;margin:0 auto;
+}
+.pricing-card{
+  padding:32px 28px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  position:relative;overflow:hidden;
+  transition:transform .2s,box-shadow .2s;
+}
+.pricing-card.featured{
+  border-color:rgba(168,85,247,.5);
+  background:rgba(168,85,247,.06);
+  box-shadow:0 0 0 1px rgba(168,85,247,.2), 0 20px 60px rgba(168,85,247,.15);
+}
+.pricing-card:hover{transform:translateY(-4px)}
+.pricing-badge{
+  position:absolute;top:16px;right:16px;
+  padding:4px 12px;border-radius:50px;
+  background:linear-gradient(135deg,var(--purple2),var(--pink));
+  font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+}
+.pricing-icon{font-size:32px;margin-bottom:16px}
+.pricing-card h3{font-size:18px;font-weight:700;margin-bottom:4px}
+.pricing-card .price{
+  font-size:36px;font-weight:900;letter-spacing:-1px;
+  color:var(--text);margin:16px 0 4px;
+}
+.pricing-card .price span{font-size:14px;font-weight:400;color:var(--muted)}
+.pricing-card .price-note{font-size:12px;color:var(--muted);margin-bottom:20px}
+.pricing-divider{height:1px;background:var(--border);margin:20px 0}
+.pricing-features{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+.pricing-features li{font-size:13px;color:var(--muted);display:flex;align-items:flex-start;gap:8px}
+.pricing-features li::before{content:'✓';color:var(--purple);font-weight:700;flex-shrink:0}
+.btn-plan{
+  display:block;width:100%;text-align:center;
+  padding:12px;border-radius:50px;
+  font-weight:600;font-size:14px;text-decoration:none;
+  transition:all .2s;
+}
+.btn-plan-default{
+  background:var(--surface);border:1px solid var(--border2);color:var(--text);
+}
+.btn-plan-default:hover{background:rgba(255,255,255,.08)}
+.btn-plan-featured{
+  background:linear-gradient(135deg,var(--purple2),var(--pink));
+  color:#fff;box-shadow:0 6px 24px rgba(124,58,237,.35);
+}
+.btn-plan-featured:hover{box-shadow:0 8px 32px rgba(124,58,237,.5);transform:translateY(-1px)}
+
+/* ── EXAMPLES STRIP ── */
+.examples{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:12px;
+}
+.example-card{
+  aspect-ratio:1;border-radius:12px;
+  background:linear-gradient(135deg,rgba(168,85,247,.12),rgba(236,72,153,.08));
+  border:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;color:var(--muted);font-size:12px;font-weight:500;
+  transition:transform .2s,border-color .2s;
+  cursor:default;
+}
+.example-card:hover{transform:scale(1.02);border-color:var(--border2)}
+.example-card .ex-icon{font-size:36px;opacity:.6}
+.example-label{
+  font-size:10px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;
+  padding:4px 10px;border-radius:50px;
+  background:rgba(168,85,247,.12);color:#c084fc;
+  margin-top:4px;
+}
+
+/* ── PROCESS ── */
+.process-list{
+  display:flex;flex-direction:column;gap:0;max-width:700px;margin:0 auto;
+}
+.process-item{
+  display:flex;gap:24px;padding:28px 0;
+  border-bottom:1px solid var(--border);
+}
+.process-item:last-child{border-bottom:none}
+.process-num{
+  width:40px;height:40px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(168,85,247,.2),rgba(236,72,153,.1));
+  border:1px solid rgba(168,85,247,.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:800;color:#c084fc;
+}
+.process-item h3{font-size:16px;font-weight:700;margin-bottom:6px}
+.process-item p{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* ── FAQ ── */
+.faq-list{max-width:700px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.faq-item{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;
+}
+.faq-q{
+  padding:18px 22px;font-size:14px;font-weight:600;cursor:pointer;
+  display:flex;justify-content:space-between;align-items:center;
+  user-select:none;
+}
+.faq-q:hover{background:rgba(255,255,255,.03)}
+.faq-q .arr{font-size:18px;transition:transform .25s;color:var(--muted)}
+.faq-item.open .arr{transform:rotate(180deg)}
+.faq-a{
+  display:none;padding:0 22px 18px;
+  font-size:13px;color:var(--muted);line-height:1.7;
+}
+.faq-item.open .faq-a{display:block}
+
+/* ── CTA SECTION ── */
+.cta-section{
+  text-align:center;padding:100px 20px 140px;
+  position:relative;overflow:hidden;
+}
+.cta-orb{
+  position:absolute;width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,rgba(124,58,237,.18) 0%,transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.cta-section h2{
+  font-size:clamp(28px,5vw,54px);font-weight:900;letter-spacing:-1.5px;
+  line-height:1.1;margin-bottom:20px;
+}
+.cta-section p{font-size:17px;color:var(--muted);max-width:480px;margin:0 auto 40px}
+.cta-whatsapp{
+  display:inline-flex;align-items:center;gap:12px;
+  padding:18px 40px;border-radius:50px;
+  background:linear-gradient(135deg,#25d366,#128c7e);
+  color:#fff;font-weight:700;font-size:17px;text-decoration:none;
+  box-shadow:0 10px 40px rgba(37,211,102,.3);
+  transition:transform .2s,box-shadow .2s;
+}
+.cta-whatsapp:hover{transform:translateY(-3px);box-shadow:0 16px 50px rgba(37,211,102,.45)}
+.cta-note{font-size:12px;color:var(--muted);margin-top:16px}
+
+/* ── FOOTER ── */
+footer{
+  border-top:1px solid var(--border);
+  padding:28px 40px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:12px;
+}
+.foot-logo{
+  font-size:16px;font-weight:800;
+  background:linear-gradient(90deg,#c084fc,#f472b6);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+footer p{font-size:12px;color:var(--muted)}
+
+/* ── SCROLL REVEAL ── */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}
+.reveal.visible{opacity:1;transform:none}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  nav{padding:14px 20px}
+  .nav-links{display:none}
+  .steps::before{display:none}
+  .steps{gap:32px}
+  footer{flex-direction:column;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Imagen<span>AI</span></div>
+  <div class="nav-links">
+    <a href="#servicos">Serviços</a>
+    <a href="#precos">Preços</a>
+    <a href="#como-funciona">Como funciona</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <a class="nav-cta" href="https://wa.me/5511999999999?text=Oi!+Quero+criar+fotos+%2F+v%C3%ADdeos+com+IA" target="_blank">
+    💬 Fale Conosco
+  </a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="grid-bg"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <div class="hero-badge">✨ Inteligência Artificial</div>
+  <h1>
+    Fotos e Vídeos<br>
+    <span class="gradient-text">Criados com IA</span>
+  </h1>
+  <p class="hero-sub">
+    Imagens profissionais, vídeos cativantes e edições precisas —
+    tudo gerado com inteligência artificial, rápido e com a sua cara.
+  </p>
+  <div class="hero-btns">
+    <a class="btn-primary" href="https://wa.me/5511999999999?text=Oi!+Quero+um+or%C3%A7amento" target="_blank">
+      💬 Pedir Orçamento Grátis
+    </a>
+    <a class="btn-secondary" href="#servicos">
+      Ver Serviços →
+    </a>
+  </div>
+
+  <div class="stats reveal">
+    <div class="stat">
+      <div class="stat-n" style="color:#c084fc">48h</div>
+      <div class="stat-l">Entrega</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n" style="color:#f472b6">100%</div>
+      <div class="stat-l">Digital</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n" style="color:#60a5fa">∞</div>
+      <div class="stat-l">Estilos</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n" style="color:#4ade80">✓</div>
+      <div class="stat-l">Uso Comercial</div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVIÇOS -->
+<section id="servicos">
+  <div class="container">
+    <div class="section-label">O que fazemos</div>
+    <h2 class="section-title">Serviços de <span class="gradient-text">Criação com IA</span></h2>
+    <p class="section-sub">Do zero ou com uma referência sua — entregamos resultados profissionais em horas.</p>
+
+    <div class="services-grid reveal">
+      <div class="service-card s-purple">
+        <div class="service-icon">🖼️</div>
+        <h3>Fotos com IA</h3>
+        <p>Imagens geradas do zero com base no seu briefing. Retratos, produtos, cenários, arte — qualquer estilo que você imaginar.</p>
+        <div class="service-tag">A partir de R$ 50</div>
+      </div>
+
+      <div class="service-card s-pink">
+        <div class="service-icon">🎬</div>
+        <h3>Vídeos com IA</h3>
+        <p>Vídeos curtos e médios gerados com IA. Anúncios, reels, apresentações de produto — motion com qualidade profissional.</p>
+        <div class="service-tag">A partir de R$ 200</div>
+      </div>
+
+      <div class="service-card s-blue">
+        <div class="service-icon">✨</div>
+        <h3>Edição e Melhora</h3>
+        <p>Transforme uma foto sua em arte IA, remova fundos, aplique estilos, melhore resolução ou altere elementos específicos.</p>
+        <div class="service-tag">A partir de R$ 50</div>
+      </div>
+
+      <div class="service-card s-green">
+        <div class="service-icon">🧬</div>
+        <h3>Avatares & UGC</h3>
+        <p>Crie avatares digitais, modelos virtuais para produtos ou conteúdo publicitário com pessoas geradas por IA.</p>
+        <div class="service-tag">A partir de R$ 120</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXEMPLOS VISUAIS -->
+<section>
+  <div class="container">
+    <div class="section-label">Exemplos</div>
+    <h2 class="section-title">O que você pode <span class="gradient-text">solicitar</span></h2>
+    <p class="section-sub">Cada entrega é única e personalizada para o seu briefing.</p>
+
+    <div class="examples reveal">
+      <div class="example-card">
+        <div class="ex-icon">👗</div>
+        <div>Foto de Moda</div>
+        <div class="example-label">Foto</div>
+      </div>
+      <div class="example-card">
+        <div class="ex-icon">📦</div>
+        <div>Foto de Produto</div>
+        <div class="example-label">Foto</div>
+      </div>
+      <div class="example-card">
+        <div class="ex-icon">🏙️</div>
+        <div>Cenário / Lugar</div>
+        <div class="example-label">Foto</div>
+      </div>
+      <div class="example-card">
+        <div class="ex-icon">🎨</div>
+        <div>Arte / Ilustração</div>
+        <div class="example-label">Foto</div>
+      </div>
+      <div class="example-card">
+        <div class="ex-icon">📱</div>
+        <div>Reels / Short</div>
+        <div class="example-label">Vídeo</div>
+      </div>
+      <div class="example-card">
+        <div class="ex-icon">📣</div>
+        <div>Anúncio</div>
+        <div class="example-label">Vídeo</div>
+      </div>
+      <div class="example-card">
+        <div class="ex-icon">🖼️</div>
+        <div>Fundo Removido</div>
+        <div class="example-label">Edição</div>
+      </div>
+      <div class="example-card">
+        <div class="ex-icon">🪄</div>
+        <div>Retoque com IA</div>
+        <div class="example-label">Edição</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMO FUNCIONA -->
+<section id="como-funciona">
+  <div class="container">
+    <div class="section-label">Processo</div>
+    <h2 class="section-title">Como <span class="gradient-text">funciona</span></h2>
+    <p class="section-sub">Simples, rápido e totalmente pelo WhatsApp.</p>
+
+    <div class="process-list reveal">
+      <div class="process-item">
+        <div class="process-num">1</div>
+        <div>
+          <h3>📱 Você manda o briefing no WhatsApp</h3>
+          <p>Descreva o que você quer: estilo, cores, tema, referências. Pode mandar prints de inspiração! Nosso assistente vai te guiar passo a passo para coletar todas as informações.</p>
+        </div>
+      </div>
+      <div class="process-item">
+        <div class="process-num">2</div>
+        <div>
+          <h3>💰 Você recebe um orçamento na hora</h3>
+          <p>Sem esperar dias. Nosso sistema gera o orçamento com base no seu pedido e te apresenta os valores ainda na conversa.</p>
+        </div>
+      </div>
+      <div class="process-item">
+        <div class="process-num">3</div>
+        <div>
+          <h3>⚡ Produção começa em até 2h</h3>
+          <p>Após confirmação e pagamento, a produção começa imediatamente com ferramentas de IA de ponta — Stable Diffusion, ComfyUI, Runway, e mais.</p>
+        </div>
+      </div>
+      <div class="process-item">
+        <div class="process-num">4</div>
+        <div>
+          <h3>✅ Entrega em até 48h com revisão inclusa</h3>
+          <p>Você recebe o material pelo próprio WhatsApp ou Google Drive. Inclui uma rodada de ajustes sem custo adicional.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PREÇOS -->
+<section id="precos">
+  <div class="container">
+    <div class="section-label">Investimento</div>
+    <h2 class="section-title">Preços <span class="gradient-text">transparentes</span></h2>
+    <p class="section-sub">Valores claros, sem surpresa. Orçamento personalizado gratuito.</p>
+
+    <div class="pricing-grid reveal">
+      <div class="pricing-card">
+        <div class="pricing-icon">🖼️</div>
+        <h3>Foto Simples</h3>
+        <p style="font-size:13px;color:var(--muted)">Geração básica — retrato, produto ou cena</p>
+        <div class="price">R$ 50<span>/ imagem</span></div>
+        <div class="price-note">Pack de 5 por R$ 200</div>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li>1 imagem gerada por IA</li>
+          <li>Alta resolução (4K)</li>
+          <li>1 revisão inclusa</li>
+          <li>Entrega em 24h</li>
+          <li>Uso pessoal ou comercial</li>
+        </ul>
+        <a class="btn-plan btn-plan-default" href="https://wa.me/5511999999999?text=Quero+foto+simples+com+IA" target="_blank">Solicitar →</a>
+      </div>
+
+      <div class="pricing-card featured">
+        <div class="pricing-badge">⭐ Popular</div>
+        <div class="pricing-icon">📦</div>
+        <h3>Foto Premium</h3>
+        <p style="font-size:13px;color:var(--muted)">Produto, moda, publicidade com qualidade máxima</p>
+        <div class="price">R$ 100<span>– 150/ imagem</span></div>
+        <div class="price-note">Preço final no orçamento</div>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li>Múltiplas gerações p/ escolha</li>
+          <li>Ultra resolução 8K</li>
+          <li>2 revisões inclusas</li>
+          <li>Consistência de marca</li>
+          <li>Entrega prioritária em 24h</li>
+        </ul>
+        <a class="btn-plan btn-plan-featured" href="https://wa.me/5511999999999?text=Quero+foto+premium+com+IA" target="_blank">Solicitar Agora</a>
+      </div>
+
+      <div class="pricing-card">
+        <div class="pricing-icon">🎬</div>
+        <h3>Vídeo</h3>
+        <p style="font-size:13px;color:var(--muted)">Curtos e médios, gerados do zero ou com referência</p>
+        <div class="price">R$ 200<span>– 500</span></div>
+        <div class="price-note">Dependendo da duração e complexidade</div>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li>Vídeos de 5s a 60s</li>
+          <li>Qualidade 1080p / 4K</li>
+          <li>Áudio e narração (opcional)</li>
+          <li>Formato Reels / Ads / Story</li>
+          <li>Entrega em até 48h</li>
+        </ul>
+        <a class="btn-plan btn-plan-default" href="https://wa.me/5511999999999?text=Quero+v%C3%ADdeo+com+IA" target="_blank">Solicitar →</a>
+      </div>
+    </div>
+
+    <p style="text-align:center;color:var(--muted);font-size:13px;margin-top:32px">
+      🎯 Preços personalizados para projetos maiores — <a href="https://wa.me/5511999999999" style="color:#c084fc">fale conosco</a>
+    </p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="container">
+    <div class="section-label">Dúvidas</div>
+    <h2 class="section-title">Perguntas <span class="gradient-text">frequentes</span></h2>
+    <p class="section-sub">Tudo o que você precisa saber antes de pedir.</p>
+
+    <div class="faq-list reveal">
+      <div class="faq-item">
+        <div class="faq-q">Posso usar as imagens para fins comerciais? <span class="arr">⌄</span></div>
+        <div class="faq-a">Sim! Todos os materiais entregues podem ser usados comercialmente — redes sociais, anúncios, sites, embalagens e muito mais.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Posso enviar uma foto minha como referência? <span class="arr">⌄</span></div>
+        <div class="faq-a">Com certeza. Você pode enviar fotos de referência de estilo, produto, rosto ou cenário. Quanto mais referências, mais fiel ao que você imagina o resultado será.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Em quanto tempo recebo o material? <span class="arr">⌄</span></div>
+        <div class="faq-a">Projetos simples (1–3 imagens) são entregues em até 24 horas. Vídeos e projetos maiores em até 48 horas. Pedidos urgentes têm taxa adicional e podem ser atendidos em até 4 horas.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">E se eu não gostar do resultado? <span class="arr">⌄</span></div>
+        <div class="faq-a">Todos os planos incluem ao menos 1 rodada de revisão gratuita. Se o resultado for muito diferente do briefing inicial, refazemos sem custo.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Como funciona o pagamento? <span class="arr">⌄</span></div>
+        <div class="faq-a">Aceitamos Pix, cartão de crédito ou transferência. Para pedidos acima de R$ 200, cobramos 50% para iniciar e 50% na entrega.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta-section">
+  <div class="cta-orb"></div>
+  <div class="section-label">Comece agora</div>
+  <h2>Pronto para criar algo <span class="gradient-text">incrível?</span></h2>
+  <p>Descreva o que você imagina e receba um orçamento em minutos — direto no WhatsApp.</p>
+  <a class="cta-whatsapp" href="https://wa.me/5511999999999?text=Oi!+Quero+criar+fotos+%2F+v%C3%ADdeos+com+IA+%F0%9F%A4%96" target="_blank">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    Falar no WhatsApp
+  </a>
+  <p class="cta-note">Resposta em até 5 minutos · Orçamento gratuito · Sem compromisso</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-logo">ImagenAI</div>
+  <p>Fotos e vídeos criados com Inteligência Artificial</p>
+  <p style="font-size:11px">© 2025 ImagenAI</p>
+</footer>
+
+<script>
+// Scroll reveal
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+// FAQ accordion
+document.querySelectorAll('.faq-q').forEach(q=>{
+  q.addEventListener('click',()=>{
+    const item = q.parentElement;
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i=>i.classList.remove('open'));
+    if(!wasOpen) item.classList.add('open');
+  });
+});
+</script>
+</body>
+</html>

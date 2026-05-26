@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+
+# Ambiente virtual
+venv/
+.venv/
+env/
+ENV/
+
+# Variáveis de ambiente (NUNCA subir!)
+.env
+.env.*
+!.env.example
+
+# Banco de dados
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+logs/
+start.log
+webhook.log
+webhook_out.log
+logssimulacao.log
+
+# Backups e dados sensíveis
+backups/
+prospect_imports/
+
+# Cache do sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs
+.vscode/
+.idea/
+
+# Temporários
+*.tmp
+*.bak
+*.swp
+*~
+
+# Uploads de imagens do board
+board/uploads/
+
+# Configurações pessoais do editor
+.claude/settings.local.json

@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fotos com IA — Entrega em 24h</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Meta Pixel Code -->
+  <script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '4009227832541579');
+  fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none"
+  src="https://www.facebook.com/tr?id=4009227832541579&ev=PageView&noscript=1"
+  /></noscript>
+  <!-- End Meta Pixel Code -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:       #1D9E75;
+      --green-light: #E1F5EE;
+      --green-dark:  #0F6E56;
+      --wpp:         #25D366;
+      --wpp-hover:   #1ebe5a;
+      --dark:        #111111;
+      --gray:        #555555;
+      --border:      #E8E8E4;
+      --bg:          #F8F8F6;
+      --card:        #FFFFFF;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      min-height: 100vh;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: #111;
+      color: #fff;
+      padding: 3rem 1.25rem 3.5rem;
+      text-align: center;
+    }
+
+    .hero-inner { max-width: 540px; margin: 0 auto; }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(29,158,117,0.18);
+      border: 1px solid rgba(29,158,117,0.4);
+      color: #4DD9A6;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 1.25rem;
+      letter-spacing: 0.03em;
+    }
+
+    .hero h1 {
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 span { color: #4DD9A6; }
+
+    .hero p {
+      font-size: 15px;
+      color: #999;
+      line-height: 1.7;
+      max-width: 380px;
+      margin: 0 auto 2rem;
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 2.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .stat-num  { font-size: 24px; font-weight: 700; color: #fff; }
+    .stat-label { font-size: 11px; color: #777; margin-top: 2px; }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--wpp);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 14px 28px;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+
+    .hero-cta:hover { background: var(--wpp-hover); }
+
+    /* ── LAYOUT ── */
+    .section {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 2.75rem 1.25rem;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 0.35rem;
+    }
+
+    .section-sub {
+      font-size: 14px;
+      color: var(--gray);
+      text-align: center;
+      margin-bottom: 1.75rem;
+      line-height: 1.6;
+    }
+
+    .divider { height: 1px; background: var(--border); margin: 0 1.25rem; }
+
+    /* ── STEPS ── */
+    .steps { display: flex; flex-direction: column; gap: 10px; }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1rem;
+    }
+
+    .step-num {
+      width: 36px; height: 36px; min-width: 36px;
+      background: var(--green-light);
+      color: var(--green-dark);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .step-content h3 { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+    .step-content p  { font-size: 13px; color: var(--gray); line-height: 1.55; }
+
+    /* ── PORTFOLIO ── */
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .portfolio-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .portfolio-comparison { display: grid; grid-template-columns: 1fr 1fr; }
+
+    .p-side {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* quando não tiver imagem, mostra placeholder visual */
+    .p-side img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .p-side.before { background: linear-gradient(135deg, #d4d4ce 0%, #b0b0a8 100%); }
+    .p-side.after  { background: linear-gradient(135deg, #1D9E75 0%, #0a6b4a 100%); }
+
+    .p-side-label {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 2px 8px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .before .p-side-label { background: rgba(0,0,0,0.45); color: #fff; }
+    .after  .p-side-label { background: rgba(255,255,255,0.22); color: #fff; }
+
+    .p-ph-icon { color: rgba(255,255,255,0.45); }
+
+    .portfolio-label {
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gray);
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+
+    .portfolio-note {
+      text-align: center;
+      font-size: 12px;
+      color: #aaa;
+      margin-top: 12px;
+    }
+
+    /* ── PRICES ── */
+    .prices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .price-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 0.75rem;
+      text-align: center;
+    }
+
+    .price-card.featured { border: 2px solid var(--green); }
+
+    .price-tag {
+      display: inline-block;
+      background: var(--green-light);
+      color: var(--green-dark);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    .price-value  { font-size: 26px; font-weight: 700; color: var(--dark); }
+    .price-period { font-size: 11px; color: #999; margin-top: 2px; }
+
+    .price-features {
+      list-style: none;
+      margin-top: 12px;
+      text-align: left;
+    }
+
+    .price-features li {
+      font-size: 12px;
+      color: var(--gray);
+      padding: 3px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .price-features li::before {
+      content: '✓';
+      color: var(--green);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials { display: flex; flex-direction: column; gap: 10px; }
+
+    .testimonial {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+
+    .stars { color: #F5A623; font-size: 13px; margin-bottom: 8px; }
+
+    .testimonial-text {
+      font-size: 14px;
+      color: #333;
+      line-height: 1.65;
+      margin-bottom: 1rem;
+    }
+
+    .testimonial-author { display: flex; align-items: center; gap: 10px; }
+
+    .author-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .author-name { font-size: 13px; font-weight: 600; }
+    .author-role { font-size: 12px; color: #999; }
+
+    /* ── FORM ── */
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem 1.5rem;
+    }
+
+    .form-card h2    { font-size: 18px; font-weight: 700; margin-bottom: 0.3rem; }
+    .form-card .sub  { font-size: 13px; color: var(--gray); margin-bottom: 1.5rem; }
+
+    .field { margin-bottom: 1.25rem; }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #444;
+      margin-bottom: 8px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #fafaf8;
+      color: #111;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .field input:focus { border-color: var(--green); }
+
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .opt {
+      background: #fafaf8;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-size: 13px;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.15s, background 0.15s;
+      user-select: none;
+    }
+
+    .opt:hover { border-color: #aaa; }
+
+    .opt.selected {
+      border-color: var(--green);
+      background: var(--green-light);
+      color: var(--green-dark);
+      font-weight: 500;
+    }
+
+    .field-error { font-size: 12px; color: #c0392b; margin-top: 5px; display: none; }
+
+    .wpp-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      background: var(--wpp);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      margin-top: 1.25rem;
+      transition: background 0.15s;
+    }
+
+    .wpp-btn:hover { background: var(--wpp-hover); }
+
+    /* ── TRUST ── */
+    .trust {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .trust-item svg { color: var(--green); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 400px) {
+      .hero h1    { font-size: 24px; }
+      .prices     { grid-template-columns: 1fr; }
+      .portfolio-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ HERO ══════════════════════════════════════ -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+      Edição com IA · Entrega em 24h
+    </div>
+    <h1>Foto profissional<br><span>sem estúdio, sem espera</span></h1>
+    <p>Produto, comida, retrato ou banner — você manda a referência, a gente entrega com qualidade de agência.</p>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">24h</div>
+        <div class="stat-label">prazo de entrega</div>
+      </div>
+      <div>
+        <div class="stat-num">R$30</div>
+        <div class="stat-label">por foto</div>
+      </div>
+      <div>
+        <div class="stat-num">100%</div>
+        <div class="stat-label">ajuste grátis</div>
+      </div>
+    </div>
+    <a href="#orcamento" class="hero-cta">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Quero meu orçamento grátis
+    </a>
+  </div>
+</div>
+
+<!-- ══ COMO FUNCIONA ══════════════════════════════ -->
+<div class="section">
+  <div class="section-title">Como funciona</div>
+  <div class="section-sub">Simples, rápido e sem complicação</div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h3>Manda a referência pelo WhatsApp</h3>
+        <p>Foto do produto, do prato ou da pessoa — e descreve o resultado que você quer. O atendimento te guia.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h3>A gente gera com IA em até 24h</h3>
+        <p>Nossa equipe usa ferramentas de IA profissional pra transformar sua foto com qualidade de estúdio.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h3>Aprova, ajusta se quiser, paga via Pix</h3>
+        <p>Ajuste é gratuito. Só paga quando estiver 100% satisfeito. Arquivo final sem marca d'água.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ PORTFOLIO ══════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">Antes & Depois</div>
+  <div class="section-sub">Exemplos do que a IA faz com suas fotos</div>
+  <div class="portfolio-grid">
+
+    <!-- Item 1 — Produto -->
+    <!-- Para adicionar imagem real: substitua o bloco .p-side por <img src="sua-imagem.jpg"> -->
+    <div class="portfolio-item">
+      <div class="portfolio-comparison">
+        <div class="p-side before">
+          <svg class="p-ph-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <div class="p-side-label">ANTES</div>
+        </div>
+        <div class="p-side after">
+          <svg class="p-ph-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <div class="p-side-label">DEPOIS</div>
+        </div>
+      </div>
+      <div class="portfolio-label">Foto de produto</div>
+    </div>
+
+    <!-- Item 2 — Comida -->
+    <div class="portfolio-item">
+      <div class="portfolio-comparison">
+        <div class="p-side before">
+          <svg class="p-ph-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <div class="p-side-label">ANTES</div>
+        </div>
+        <div class="p-side after">
+          <svg class="p-ph-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <div class="p-side-label">DEPOIS</div>
+        </div>
+      </div>
+      <div class="portfolio-label">Foto de comida</div>
+    </div>
+
+    <!-- Item 3 — Retrato -->
+    <div class="portfolio-item">
+      <div class="portfolio-comparison">
+        <div class="p-side before">
+          <svg class="p-ph-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <div class="p-side-label">ANTES</div>
+        </div>
+        <div class="p-side after">
+          <svg class="p-ph-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <div class="p-side-label">DEPOIS</div>
+        </div>
+      </div>
+      <div class="portfolio-label">Retrato profissional</div>
+    </div>
+
+    <!-- Item 4 — Banner -->
+    <div class="portfolio-item">
+      <div class="portfolio-comparison">
+        <div class="p-side before">
+          <svg class="p-ph-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <div class="p-side-label">ANTES</div>
+        </div>
+        <div class="p-side after">
+          <svg class="p-ph-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <div class="p-side-label">DEPOIS</div>
+        </div>
+      </div>
+      <div class="portfolio-label">Banner / campanha</div>
+    </div>
+
+  </div>
+  <p class="portfolio-note">Portfólio completo em breve — imagens reais sendo adicionadas</p>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ PREÇOS ════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">Planos</div>
+  <div class="section-sub">Paga por foto, sem assinatura</div>
+  <div class="prices">
+    <div class="price-card">
+      <div class="price-value">R$30</div>
+      <div class="price-period">por foto · básico</div>
+      <ul class="price-features">
+        <li>1 variação</li>
+        <li>Fundo simples</li>
+        <li>Entrega em 24h</li>
+      </ul>
+    </div>
+    <div class="price-card featured">
+      <div class="price-tag">Mais pedido</div>
+      <div class="price-value">R$40</div>
+      <div class="price-period">por foto · padrão</div>
+      <ul class="price-features">
+        <li>2 variações</li>
+        <li>Composição completa</li>
+        <li>Entrega em 24h</li>
+      </ul>
+    </div>
+    <div class="price-card">
+      <div class="price-value">R$50</div>
+      <div class="price-period">por foto · premium</div>
+      <ul class="price-features">
+        <li>3 variações</li>
+        <li>Alta resolução</li>
+        <li>Entrega prioritária</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ DEPOIMENTOS ════════════════════════════════ -->
+<!-- ATENÇÃO: substitua por depoimentos reais quando tiver -->
+<div class="section">
+  <div class="section-title">O que dizem os clientes</div>
+  <div class="section-sub">Resultados reais, de pessoas reais</div>
+  <div class="testimonials">
+
+    <div class="testimonial">
+      <div class="stars">★★★★★</div>
+      <div class="testimonial-text">"Mandei a foto do meu produto tirada no celular e recebi uma imagem de catálogo no mesmo dia. Minhas vendas no Instagram aumentaram na semana seguinte."</div>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background:#1D9E75;">A</div>
+        <div>
+          <div class="author-name">Amanda S.</div>
+          <div class="author-role">Lojista · Shopee & Instagram</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testimonial">
+      <div class="stars">★★★★★</div>
+      <div class="testimonial-text">"As fotos do meu cardápio estavam horríveis. Agora meu iFood tem as melhores fotos da região — e o pedido médio subiu. Valeu muito o investimento."</div>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background:#E67E22;">C</div>
+        <div>
+          <div class="author-name">Carlos M.</div>
+          <div class="author-role">Dono de restaurante · iFood</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testimonial">
+      <div class="stars">★★★★★</div>
+      <div class="testimonial-text">"Precisava de foto profissional pro LinkedIn urgente. Em menos de 24h tinha uma imagem linda, com fundo neutro e tudo. Recomendo demais."</div>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background:#8E44AD;">F</div>
+        <div>
+          <div class="author-name">Fernanda T.</div>
+          <div class="author-role">Nutricionista · LinkedIn</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ FORMULÁRIO ════════════════════════════════ -->
+<div class="section" id="orcamento">
+  <div class="form-card">
+    <h2>Faça seu orçamento grátis</h2>
+    <div class="sub">Resposta em minutos pelo WhatsApp</div>
+
+    <div class="field">
+      <label>Qual tipo de imagem você precisa?</label>
+      <div class="options-grid" id="tipo-opts">
+        <div class="opt" data-val="foto de produto" onclick="toggleOpt(this)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2h12a2 2 0 012 2v16a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2z"/></svg>
+          Foto de produto
+        </div>
+        <div class="opt" data-val="retrato profissional" onclick="toggleOpt(this)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          Retrato
+        </div>
+        <div class="opt" data-val="foto de comida" onclick="toggleOpt(this)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+          Foto de comida
+        </div>
+        <div class="opt" data-val="outro tipo" onclick="toggleOpt(this)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+          Outro
+        </div>
+      </div>
+      <div class="field-error" id="err-tipo">Selecione pelo menos uma opção.</div>
+    </div>
+
+    <div class="field">
+      <label>Seu nome</label>
+      <input type="text" id="nome" placeholder="Como posso te chamar?" />
+      <div class="field-error" id="err-nome">Informe seu nome.</div>
+    </div>
+
+    <button class="wpp-btn" onclick="enviarWhatsApp()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+      </svg>
+      Quero um orçamento no WhatsApp
+    </button>
+  </div>
+
+  <div class="trust">
+    <div class="trust-item">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Entrega em até 24h
+    </div>
+    <div class="trust-item">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Ajuste gratuito
+    </div>
+    <div class="trust-item">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      Paga só ao aprovar
+    </div>
+  </div>
+</div>
+
+<script>
+  const selectedTipos = [];
+
+  function toggleOpt(el) {
+    const val = el.dataset.val;
+    if (el.classList.contains('selected')) {
+      el.classList.remove('selected');
+      const idx = selectedTipos.indexOf(val);
+      if (idx > -1) selectedTipos.splice(idx, 1);
+    } else {
+      el.classList.add('selected');
+      if (!selectedTipos.includes(val)) selectedTipos.push(val);
+    }
+  }
+
+  function enviarWhatsApp() {
+    let valid = true;
+
+    if (selectedTipos.length === 0) {
+      document.getElementById('err-tipo').style.display = 'block';
+      valid = false;
+    } else {
+      document.getElementById('err-tipo').style.display = 'none';
+    }
+
+    const nome = document.getElementById('nome').value.trim();
+    if (!nome) {
+      document.getElementById('err-nome').style.display = 'block';
+      valid = false;
+    } else {
+      document.getElementById('err-nome').style.display = 'none';
+    }
+
+    if (!valid) return;
+
+    fbq('track', 'Lead');
+
+    const tipo = selectedTipos.join(', ');
+    const msg =
+      `Olá! Meu nome é ${nome} e tenho interesse em edição de imagens com IA.\n\n` +
+      `📸 Tipo: ${tipo}\n\n` +
+      `Poderia me passar um orçamento?`;
+
+    window.open('https://wa.me/5511975637189?text=' + encodeURIComponent(msg), '_blank');
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,4804 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ImagenAI · Atendimento</title>
+<script>
+  // Aplica tema o mais cedo possível (antes do CSS renderizar) — evita flash
+  (function () {
+    try {
+      var saved = localStorage.getItem("imagenai-theme");
+      var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  })();
+</script>
+<style>
+  /* ═══════════════════════════════════════════════════════════════════
+     ImagenAI · Premium Dashboard 2.0
+     Design language: refined SaaS, Linear/Stripe-inspired
+     ═══════════════════════════════════════════════════════════════════ */
+
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  /* ─── Design tokens ─────────────────────────────────────────────── */
+  :root {
+    /* Base */
+    --bg:        #f7f8fb;
+    --bg-2:      #eef0f6;
+    --surface:   #ffffff;
+    --surface-2: #fafbfd;
+    --surface-3: #f3f4f8;
+    --border:    #e6e8ee;
+    --border-2:  #eef0f5;
+    --border-3:  #dde0e8;
+
+    /* Text */
+    --text:      #0f172a;
+    --text-2:    #334155;
+    --text-mut:  #64748b;
+    --text-soft: #94a3b8;
+
+    /* Brand - deep violet */
+    --accent:     #6366f1;
+    --accent-2:   #4f46e5;
+    --accent-d:   #4338ca;
+    --accent-sf:  #eef2ff;
+    --accent-sf2: #e0e7ff;
+    --accent-glow: rgba(99, 102, 241, .35);
+
+    /* Status palette - sophisticated, less saturated */
+    --pronto:    #ea580c;  --pronto-sf:   #fff7ed;  --pronto-bd:   #fed7aa;
+    --ajuste:    #dc2626;  --ajuste-sf:   #fef2f2;  --ajuste-bd:   #fecaca;
+    --aguard:    #9333ea;  --aguard-sf:   #faf5ff;  --aguard-bd:   #e9d5ff;
+    --entregue:  #16a34a;  --entregue-sf: #f0fdf4;  --entregue-bd: #bbf7d0;
+    --fechado:   #4f46e5;  --fechado-sf:  #eef2ff;  --fechado-bd:  #c7d2fe;
+    --prospect:  #0891b2;  --prospect-sf: #ecfeff;  --prospect-bd: #a5f3fc;
+    --posvendas: #b45309;  --posvendas-sf:#fffbeb;  --posvendas-bd:#fde68a;
+
+    /* Semantic */
+    --success:  #10b981;
+    --warning:  #f59e0b;
+    --danger:   #ef4444;
+
+    /* Radius */
+    --radius-xs: 6px;
+    --radius-sm: 8px;
+    --radius:    12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+
+    /* Shadows - layered, professional */
+    --shadow-xs:  0 1px 2px rgba(15, 23, 42, .04);
+    --shadow:     0 1px 3px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .04);
+    --shadow-md:  0 4px 8px -2px rgba(15, 23, 42, .08), 0 2px 4px -2px rgba(15, 23, 42, .04);
+    --shadow-lg:  0 12px 24px -8px rgba(15, 23, 42, .12), 0 4px 8px -4px rgba(15, 23, 42, .06);
+    --shadow-xl:  0 24px 48px -12px rgba(15, 23, 42, .18), 0 8px 16px -8px rgba(15, 23, 42, .08);
+    --shadow-focus: 0 0 0 3px var(--accent-sf2);
+
+    /* Typography */
+    --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+    /* Motion */
+    --ease: cubic-bezier(.4, 0, .2, 1);
+    --ease-out: cubic-bezier(0, 0, .2, 1);
+
+    /* Theme-dependent semantic */
+    --topbar-bg:    rgba(255, 255, 255, .85);
+    --overlay-bg:   rgba(15, 23, 42, .55);
+    --scrollbar:    #d4d7de;
+    --scrollbar-h:  #b0b5bf;
+    --bg-grad-1:    rgba(99, 102, 241, .04);
+    --bg-grad-2:    rgba(168, 85, 247, .03);
+    --toast-bg:     #0f172a;
+  }
+
+  /* ─── Dark theme ────────────────────────────────────────────────── */
+  [data-theme="dark"] {
+    --bg:        #0b0d12;
+    --bg-2:      #14171f;
+    --surface:   #161922;
+    --surface-2: #1a1e28;
+    --surface-3: #20242f;
+    --border:    #262b38;
+    --border-2:  #1e222c;
+    --border-3:  #2f3543;
+
+    --text:      #e8eaf0;
+    --text-2:    #c0c4cf;
+    --text-mut:  #8b91a3;
+    --text-soft: #5f6577;
+
+    --accent:     #818cf8;
+    --accent-2:   #6366f1;
+    --accent-d:   #4f46e5;
+    --accent-sf:  #1e1f3a;
+    --accent-sf2: #2a2d52;
+    --accent-glow: rgba(129, 140, 248, .4);
+
+    --pronto:    #fb923c;  --pronto-sf:   #2a1810;  --pronto-bd:   #54331a;
+    --ajuste:    #f87171;  --ajuste-sf:   #2c1416;  --ajuste-bd:   #5c2528;
+    --aguard:    #c084fc;  --aguard-sf:   #251636;  --aguard-bd:   #432961;
+    --entregue:  #4ade80;  --entregue-sf: #102818;  --entregue-bd: #1f4830;
+    --fechado:   #818cf8;  --fechado-sf:  #1e1f3a;  --fechado-bd:  #393c6a;
+    --prospect:  #22d3ee;  --prospect-sf: #0d2a30;  --prospect-bd: #1a4a55;
+    --posvendas: #fbbf24;  --posvendas-sf:#2a1f0a;  --posvendas-bd:#5a4514;
+
+    --shadow-xs:  0 1px 2px rgba(0, 0, 0, .35);
+    --shadow:     0 1px 3px rgba(0, 0, 0, .4), 0 1px 2px rgba(0, 0, 0, .3);
+    --shadow-md:  0 4px 8px -2px rgba(0, 0, 0, .5), 0 2px 4px -2px rgba(0, 0, 0, .35);
+    --shadow-lg:  0 12px 24px -8px rgba(0, 0, 0, .55), 0 4px 8px -4px rgba(0, 0, 0, .4);
+    --shadow-xl:  0 24px 48px -12px rgba(0, 0, 0, .65), 0 8px 16px -8px rgba(0, 0, 0, .45);
+    --shadow-focus: 0 0 0 3px rgba(129, 140, 248, .25);
+
+    --topbar-bg:   rgba(22, 25, 34, .85);
+    --overlay-bg:  rgba(0, 0, 0, .65);
+    --scrollbar:   #2f3543;
+    --scrollbar-h: #424a5d;
+    --bg-grad-1:   rgba(129, 140, 248, .07);
+    --bg-grad-2:   rgba(168, 85, 247, .05);
+    --toast-bg:    #20242f;
+  }
+
+  /* ─── Reset & base ──────────────────────────────────────────────── */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    background-image:
+      radial-gradient(at 0% 0%, var(--bg-grad-1) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, var(--bg-grad-2) 0px, transparent 50%);
+    color: var(--text);
+    font-size: 13.5px;
+    line-height: 1.5;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+    letter-spacing: -0.005em;
+    transition: background-color .25s var(--ease), color .25s var(--ease);
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar); border-radius: 999px;
+    border: 2px solid transparent; background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--scrollbar-h); background-clip: padding-box; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  /* ─── Top bar ───────────────────────────────────────────────────── */
+  .topbar {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 0 22px;
+    background: var(--topbar-bg);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    z-index: 50;
+  }
+  .topbar::after {
+    content: "";
+    position: absolute; left: 0; right: 0; bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-3), transparent);
+  }
+
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand .logo {
+    font-size: 17px; font-weight: 700; letter-spacing: -0.025em;
+    color: var(--text);
+    display: flex; align-items: center; gap: 0;
+  }
+  .brand .logo::before {
+    content: "";
+    width: 26px; height: 26px;
+    background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+    border-radius: 7px;
+    margin-right: 9px;
+    box-shadow: 0 2px 8px rgba(99, 102, 241, .35), inset 0 1px 0 rgba(255, 255, 255, .25);
+    position: relative;
+  }
+  .brand .logo b { color: var(--accent-2); font-weight: 800; }
+  .brand .tag {
+    font-size: 10.5px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--text-soft);
+    padding: 3px 8px;
+    background: var(--surface-3);
+    border-radius: 999px;
+    border: 1px solid var(--border-2);
+  }
+
+  .topstats { display: flex; gap: 6px; align-items: center; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 11.5px; color: var(--text-mut); font-weight: 500;
+    transition: all .15s var(--ease);
+    box-shadow: var(--shadow-xs);
+  }
+  .chip:hover {
+    border-color: var(--border-3);
+    background: var(--surface-2);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow);
+  }
+  .chip b {
+    color: var(--text); font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .topbar .spacer { flex: 1; }
+
+  .health { display: flex; align-items: center; gap: 12px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 11.5px; color: var(--text-2); font-weight: 500;
+    padding: 5px 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-2);
+    border-radius: 999px;
+  }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--text-soft); flex: none;
+    box-shadow: 0 0 0 0 transparent;
+    transition: box-shadow .2s;
+  }
+  .dot.on   { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .18); }
+  .dot.off  { background: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, .18); }
+  .dot.warn { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, .18); }
+  .dot.live { animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(16, 185, 129, .18); }
+    50%      { box-shadow: 0 0 0 6px rgba(16, 185, 129, .08); }
+  }
+
+  /* ─── Layout ────────────────────────────────────────────────────── */
+  .layout {
+    display: flex;
+    height: calc(100vh - 64px);
+  }
+
+  /* ─── Monitor (left) ────────────────────────────────────────────── */
+  .monitor {
+    width: 380px; flex: none;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    transition: width .25s var(--ease);
+    overflow: hidden;
+    position: relative;
+  }
+  .monitor.collapsed { width: 44px; min-width: 44px; }
+  .monitor.collapsed .feed,
+  .monitor.collapsed .panel-head h2,
+  .monitor.collapsed .panel-head .sub { display: none; }
+  .monitor.collapsed .panel-head {
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 4px;
+    gap: 8px;
+  }
+  .panel-head {
+    padding: 18px 18px 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid var(--border-2);
+  }
+  .panel-head h2 {
+    font-size: 13.5px; font-weight: 700; color: var(--text);
+    letter-spacing: -0.015em;
+    flex: 1;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-head h2::before {
+    content: "";
+    width: 3px; height: 14px;
+    background: linear-gradient(180deg, #6366f1, #a855f7);
+    border-radius: 2px;
+  }
+  .panel-head .sub {
+    font-size: 11px; color: var(--text-soft);
+    font-weight: 500;
+    padding: 2px 7px;
+    background: var(--surface-3);
+    border-radius: 999px;
+  }
+  .monitor-toggle {
+    background: var(--surface-2);
+    border: 1px solid var(--border-2);
+    cursor: pointer;
+    color: var(--text-mut); font-size: 11px; padding: 4px 7px;
+    border-radius: var(--radius-xs); flex-shrink: 0; line-height: 1;
+    transition: all .15s var(--ease);
+  }
+  .monitor-toggle:hover {
+    color: var(--accent); border-color: var(--accent-sf2);
+    background: var(--accent-sf);
+  }
+
+  .feed {
+    flex: 1; overflow-y: auto;
+    padding: 6px 16px 18px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+
+  .grp { display: flex; flex-direction: column; gap: 6px; }
+  .grp-head {
+    display: flex; align-items: center; gap: 8px;
+    margin: 6px 0 2px;
+    padding-bottom: 2px;
+  }
+  .grp-phone {
+    font-size: 11.5px; font-weight: 700; color: var(--text);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .grp-state {
+    font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--accent); background: var(--accent-sf);
+    padding: 3px 8px; border-radius: 999px;
+    border: 1px solid var(--accent-sf2);
+  }
+  .grp-line {
+    flex: 1; height: 1px;
+    background: linear-gradient(90deg, var(--border-2), transparent);
+  }
+
+  .msg { display: flex; flex-direction: column; max-width: 84%; }
+  .msg.in  { align-self: flex-start; align-items: flex-start; }
+  .msg.out { align-self: flex-end;   align-items: flex-end; }
+  .bubble {
+    padding: 8px 13px;
+    border-radius: 16px;
+    font-size: 12.5px; line-height: 1.45;
+    word-wrap: break-word; white-space: pre-wrap;
+    box-shadow: var(--shadow-xs);
+    transition: transform .15s var(--ease);
+  }
+  .bubble:hover { transform: translateY(-1px); }
+  .msg.in .bubble {
+    background: var(--surface-3);
+    border: 1px solid var(--border-2);
+    border-bottom-left-radius: 5px;
+    color: var(--text);
+  }
+  .msg.out .bubble {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+    border-bottom-right-radius: 5px;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(99, 102, 241, .25);
+  }
+  .msg.err .bubble {
+    background: var(--ajuste-sf);
+    border: 1px solid var(--ajuste-bd);
+    color: var(--ajuste);
+  }
+  .msg-time {
+    font-size: 10px; color: var(--text-soft);
+    margin: 2px 6px 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .feed-empty, .col-empty {
+    text-align: center; color: var(--text-soft); font-size: 12.5px;
+    padding: 48px 16px;
+    font-weight: 500;
+  }
+  .feed-empty svg, .col-empty svg { opacity: .35; margin-bottom: 12px; }
+
+  /* ─── Board (right) ─────────────────────────────────────────────── */
+  .board {
+    flex: 1; min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+  .columns {
+    display: flex; gap: 14px;
+    flex: 1; min-width: 0;
+    overflow-x: auto;
+    padding: 18px 18px 24px;
+  }
+  .col {
+    flex: 1 1 0; min-width: 290px;
+    background: transparent;
+    display: flex; flex-direction: column;
+  }
+  .col-head {
+    display: flex; align-items: center; gap: 9px;
+    padding: 2px 6px 14px;
+    position: sticky; top: 0;
+    z-index: 2;
+  }
+  .col-mark {
+    width: 10px; height: 10px; border-radius: 3px; flex: none;
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+  .col-title {
+    font-size: 12.5px; font-weight: 700; color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .col-count {
+    margin-left: auto;
+    font-size: 11px; font-weight: 700; color: var(--text-mut);
+    background: var(--surface); border: 1px solid var(--border);
+    min-width: 24px; height: 22px; padding: 0 8px;
+    border-radius: 999px;
+    display: flex; align-items: center; justify-content: center;
+    font-variant-numeric: tabular-nums;
+    box-shadow: var(--shadow-xs);
+  }
+  .col[data-status="prospeccao"]           .col-mark { background: var(--prospect); }
+  .col[data-status="conversando"]          .col-mark { background: #3b82f6; }
+  .col[data-status="pronto"]               .col-mark { background: var(--pronto); }
+  .col[data-status="ajuste"]               .col-mark { background: var(--ajuste); }
+  .col[data-status="aguardando_pagamento"] .col-mark { background: var(--aguard); }
+  .col[data-status="entregue"]             .col-mark { background: var(--entregue); }
+  .col[data-status="fechado"]              .col-mark { background: var(--fechado); }
+  .col[data-status="pos_vendas"]           .col-mark { background: var(--posvendas); }
+
+  /* ─── Pós-Vendas card ─────────────────────────────────────────── */
+  .pv-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow-xs);
+    transition: all .15s var(--ease);
+  }
+  .pv-card:hover {
+    border-color: var(--posvendas-bd);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+  .pv-card .pv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .pv-card .pv-name  { font-size: 13.5px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+  .pv-card .pv-phone { font-size: 11.5px; color: var(--text-mut); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .pv-card .pv-msg   { font-size: 11.5px; color: var(--text-mut); font-style: italic; margin: 6px 0 8px; line-height: 1.45; display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden; }
+  .pv-card .pv-date  { font-size: 10.5px; color: var(--text-soft); margin-top: 6px; }
+  .pv-badge {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    padding: 3px 10px; border-radius: 999px;
+    letter-spacing: .02em;
+  }
+  .pv-badge-interesse     { background: var(--posvendas-sf); color: var(--posvendas); border: 1px solid var(--posvendas-bd); }
+  .pv-badge-em_negociacao { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+  .pv-badge-fechado       { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+  .pv-badge-perdido       { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+  .pv-paused-note {
+    font-size: 10.5px; color: var(--posvendas); font-weight: 700;
+    background: var(--posvendas-sf); border-radius: var(--radius-sm);
+    padding: 5px 10px; margin-bottom: 8px; display: flex; align-items: center; gap: 5px;
+    border: 1px solid var(--posvendas-bd);
+  }
+  .pv-status-select {
+    font-family: inherit; font-size: 11px; font-weight: 600;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 4px 8px; color: var(--text); background: var(--surface-2);
+    cursor: pointer; transition: all .15s var(--ease);
+  }
+  .pv-status-select:hover { border-color: var(--accent); }
+
+  /* Prospect kanban card */
+  .prospect-kcard {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow-xs);
+    transition: all .15s var(--ease);
+  }
+  .prospect-kcard:hover {
+    border-color: var(--prospect-bd);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+  .prospect-kcard .pk-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .prospect-kcard .pk-name   { font-size: 13.5px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+  .prospect-kcard .pk-phone  { font-size: 11.5px; color: var(--text-mut); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .prospect-kcard .pk-biz    { font-size: 11.5px; color: var(--text-soft); margin-top: 4px; }
+  .prospect-kcard .pk-meta   { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .prospect-kcard .pk-tries  { font-size: 10.5px; color: var(--text-soft); }
+
+  .badge-pk-pendente    { background: var(--surface-3); color: var(--text-mut); }
+  .badge-pk-enviado     { background: #dbeafe; color: #1d4ed8; }
+  .badge-pk-em_conversa { background: #fef3c7; color: #92400e; }
+  [data-theme="dark"] .badge-pk-enviado     { background: #1e3a5c; color: #93c5fd; }
+  [data-theme="dark"] .badge-pk-em_conversa { background: #3a2a0c; color: #fcd34d; }
+
+  .btn-confirm-pix {
+    background: var(--aguard); color: #fff; flex: 1;
+    border-color: var(--aguard);
+    box-shadow: 0 2px 6px rgba(147, 51, 234, .22);
+  }
+  .btn-confirm-pix:hover { background: #7e22ce; }
+
+  .col-body {
+    flex: 1; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 2px 6px 12px;
+  }
+
+  /* ─── Card ──────────────────────────────────────────────────────── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow-xs);
+    transition: all .15s var(--ease);
+    position: relative;
+  }
+  .card:hover {
+    border-color: var(--border-3);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+
+  .card-top { display: flex; align-items: flex-start; gap: 8px; }
+  .card-name {
+    font-size: 13.5px; font-weight: 700; color: var(--text); flex: 1;
+    letter-spacing: -0.01em;
+  }
+  .card-id {
+    font-size: 10.5px; font-weight: 700; color: var(--text-soft);
+    font-variant-numeric: tabular-nums;
+    background: var(--surface-3);
+    padding: 1px 7px; border-radius: 999px;
+  }
+  .card-phone {
+    font-size: 11.5px; color: var(--text-mut); margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .card-meta { font-size: 10.5px; color: var(--text-soft); margin-top: 3px; }
+
+  .card-prompt {
+    margin-top: 11px;
+    background: var(--surface-3);
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 10.5px; line-height: 1.55;
+    color: var(--text-2);
+    max-height: 96px; overflow-y: auto;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .card-ref {
+    margin-top: 10px;
+    display: flex; align-items: center; gap: 9px;
+    font-size: 11px; color: var(--text-mut);
+  }
+  .card-ref img {
+    width: 44px; height: 44px; border-radius: 7px; object-fit: cover;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-xs);
+  }
+  .card-final {
+    margin-top: 11px;
+    border-radius: var(--radius-sm);
+    overflow: hidden; border: 1px solid var(--border);
+    background: var(--surface-2);
+    display: block; line-height: 0;
+  }
+  .card-final img { width: 100%; max-height: 200px; object-fit: cover; }
+
+  .card-actions { display: flex; gap: 7px; margin-top: 12px; }
+
+  /* ─── Buttons ────────────────────────────────────────────────── */
+  .btn {
+    font-family: inherit;
+    font-size: 12px; font-weight: 600;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 8px 13px; cursor: pointer;
+    transition: all .15s var(--ease);
+    white-space: nowrap;
+    display: inline-flex; align-items: center;
+    justify-content: center; gap: 6px;
+    letter-spacing: -0.005em;
+    position: relative;
+    user-select: none;
+  }
+  .btn:active { transform: translateY(.5px) scale(.99); }
+  .btn-primary {
+    background: linear-gradient(180deg, var(--accent) 0%, var(--accent-2) 100%);
+    color: #fff; flex: 1;
+    box-shadow: 0 1px 2px rgba(67, 56, 202, .14), inset 0 1px 0 rgba(255, 255, 255, .16), 0 2px 6px rgba(99, 102, 241, .25);
+  }
+  .btn-primary:hover {
+    background: linear-gradient(180deg, var(--accent-2) 0%, var(--accent-d) 100%);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, .35), inset 0 1px 0 rgba(255, 255, 255, .16);
+    transform: translateY(-1px);
+  }
+  .btn-ghost {
+    background: var(--surface); color: var(--text-2);
+    border-color: var(--border);
+    box-shadow: var(--shadow-xs);
+  }
+  .btn-ghost:hover {
+    border-color: var(--border-3); color: var(--text);
+    background: var(--surface-2);
+    box-shadow: var(--shadow);
+  }
+  .btn-soft {
+    background: var(--surface-3); color: var(--text);
+    border-color: var(--border-2); flex: 1;
+  }
+  .btn-soft:hover {
+    border-color: var(--border-3); background: var(--bg-2);
+  }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none !important; }
+  .btn:disabled:hover { box-shadow: none; }
+  .btn-icon { width: 34px; height: 34px; padding: 0; flex: none; }
+
+  /* ─── Modal ─────────────────────────────────────────────────────── */
+  .overlay {
+    position: fixed; inset: 0;
+    background: var(--overlay-bg);
+    backdrop-filter: blur(8px) saturate(140%);
+    -webkit-backdrop-filter: blur(8px) saturate(140%);
+    display: none; align-items: center; justify-content: center;
+    z-index: 100; padding: 20px;
+    animation: fadeIn .15s var(--ease);
+  }
+  .overlay.open { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl), 0 0 0 1px var(--border);
+    width: 100%; max-width: 480px;
+    overflow: hidden;
+    animation: rise .22s var(--ease-out);
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(12px) scale(.98); }
+    to   { opacity: 1; transform: none; }
+  }
+  .modal-head {
+    padding: 20px 22px 6px;
+  }
+  .modal-head h3 {
+    font-size: 16px; font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .modal-head p {
+    font-size: 12.5px; color: var(--text-mut);
+    margin-top: 4px; line-height: 1.5;
+  }
+  .modal-body { padding: 16px 22px 20px; }
+  .modal-foot {
+    display: flex; gap: 9px;
+    padding: 0 22px 22px;
+  }
+
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block; font-size: 11px; font-weight: 700;
+    color: var(--text-mut); margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: .04em;
+  }
+  .field textarea, .field input {
+    width: 100%; font-family: inherit; font-size: 13px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 9px 12px; resize: vertical; min-height: 38px;
+    color: var(--text); background: var(--surface-2);
+    transition: all .15s var(--ease);
+  }
+  .field textarea { min-height: 76px; }
+  .field textarea:focus, .field input:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: var(--shadow-focus); background: var(--surface);
+  }
+  .field textarea.mono { font-family: var(--mono); font-size: 11.5px; }
+
+  /* Dropzone */
+  .dropzone {
+    border: 1.5px dashed var(--border-3);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    padding: 28px 18px;
+    text-align: center; cursor: pointer;
+    transition: all .15s var(--ease);
+  }
+  .dropzone:hover { border-color: var(--accent); background: var(--accent-sf); }
+  .dropzone.drag { border-color: var(--accent); background: var(--accent-sf); }
+  .dropzone .dz-icon { color: var(--text-soft); margin-bottom: 8px; }
+  .dropzone .dz-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .dropzone .dz-sub { font-size: 11.5px; color: var(--text-soft); margin-top: 3px; }
+  .dropzone input[type=file] { display: none; }
+
+  .preview { margin-top: 12px; display: none; }
+  .preview.show { display: block; }
+  .preview-frame {
+    position: relative; border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border); background: #000;
+    line-height: 0;
+    box-shadow: var(--shadow);
+  }
+  .preview-frame img { width: 100%; max-height: 260px; object-fit: contain; }
+  .preview-meta {
+    display: flex; align-items: center; gap: 8px;
+    margin-top: 9px; font-size: 11.5px; color: var(--text-mut);
+  }
+  .preview-meta .name { font-weight: 600; color: var(--text); }
+  .preview-meta button {
+    margin-left: auto; background: none; border: none; cursor: pointer;
+    color: var(--ajuste); font-size: 11.5px; font-weight: 600; font-family: inherit;
+  }
+  .modal-note {
+    display: flex; gap: 8px; align-items: flex-start;
+    background: var(--accent-sf); border-radius: var(--radius-sm);
+    padding: 10px 12px; margin-top: 12px;
+    font-size: 11.5px; color: #4338ca; line-height: 1.5;
+    border: 1px solid var(--accent-sf2);
+  }
+  .modal-note svg { flex: none; margin-top: 1px; }
+
+  /* ─── Toast ─────────────────────────────────────────────────────── */
+  #toasts {
+    position: fixed; bottom: 24px; right: 24px;
+    left: auto; transform: none;
+    display: flex; flex-direction: column; gap: 10px; z-index: 200;
+    align-items: flex-end;
+  }
+  .toast {
+    background: var(--toast-bg); color: #fff;
+    font-size: 12.5px; font-weight: 500;
+    padding: 11px 18px; border-radius: var(--radius);
+    box-shadow: var(--shadow-xl);
+    display: flex; align-items: center; gap: 9px;
+    animation: toastIn .25s var(--ease-out);
+    border: 1px solid rgba(255, 255, 255, .08);
+    backdrop-filter: blur(8px);
+    max-width: 380px;
+  }
+  .toast.ok  { background: linear-gradient(180deg, #10b981, #059669); }
+  .toast.err { background: linear-gradient(180deg, #ef4444, #dc2626); }
+  .toast.fade { animation: toastOut .3s ease-in forwards; }
+  @keyframes toastIn  { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+  @keyframes toastOut { to   { opacity: 0; transform: translateX(20px); } }
+
+  /* ─── Tabs ──────────────────────────────────────────────────────── */
+  .board-tabs {
+    display: flex; gap: 2px;
+    padding: 12px 16px 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex: none;
+    position: relative;
+  }
+  .board-tab {
+    font-family: inherit; font-size: 12.5px; font-weight: 600;
+    border: none; background: none; cursor: pointer;
+    padding: 9px 15px 11px;
+    color: var(--text-mut);
+    border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all .15s var(--ease);
+    letter-spacing: -0.005em;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .board-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    background: linear-gradient(180deg, transparent 0%, var(--accent-sf) 100%);
+  }
+  .board-tab:hover:not(.active) {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+
+  /* ─── Prospecção panel ───────────────────────────────────────── */
+  #prospect-panel {
+    display: none; flex: 1; overflow: hidden;
+    padding: 18px; flex-direction: column; gap: 12px;
+  }
+  #prospect-panel.visible { display: flex; }
+
+  .prospect-add {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;
+    box-shadow: var(--shadow-xs);
+  }
+  .field-inline { flex: 1; min-width: 140px; }
+  .field-inline label {
+    display: block; font-size: 10.5px; font-weight: 700;
+    color: var(--text-mut); margin-bottom: 5px;
+    text-transform: uppercase; letter-spacing: .04em;
+  }
+  .field-inline input {
+    width: 100%; font-family: inherit; font-size: 13px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 9px 11px; color: var(--text); background: var(--surface-2);
+    transition: all .15s var(--ease); box-sizing: border-box;
+  }
+  .field-inline input:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: var(--shadow-focus); background: var(--surface);
+  }
+
+  .prospect-toolbar {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    padding: 4px 0;
+  }
+  .prospect-toolbar .label {
+    font-size: 12px; font-weight: 700; color: var(--text);
+    margin-right: 6px;
+    letter-spacing: -0.01em;
+  }
+
+  .prospect-table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow-x: auto; overflow-y: auto;
+    flex: 1; min-height: 0;
+    box-shadow: var(--shadow-xs);
+  }
+  .prospect-table {
+    width: 100%; border-collapse: collapse; font-size: 12.5px;
+  }
+  .prospect-table th {
+    text-align: left; padding: 11px 14px;
+    font-size: 10.5px; font-weight: 700; color: var(--text-mut);
+    text-transform: uppercase; letter-spacing: .04em;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+    position: sticky; top: 0; z-index: 1;
+  }
+  .prospect-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border-2);
+    color: var(--text); vertical-align: middle;
+  }
+  .prospect-table tr:last-child td { border-bottom: none; }
+  .prospect-table tr:hover td { background: var(--surface-2); }
+
+  .badge {
+    display: inline-block; font-size: 10.5px; font-weight: 700;
+    padding: 3px 10px; border-radius: 999px;
+    letter-spacing: .02em;
+  }
+  .badge-pendente    { background: var(--surface-3); color: var(--text-mut); border: 1px solid var(--border); }
+  .badge-enviado     { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+  .badge-em_conversa { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  .badge-convertido  { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+  .badge-rejeitado   { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+
+  [data-theme="dark"] .badge-enviado     { background: #1e3a5c; color: #93c5fd; border-color: #2c5282; }
+  [data-theme="dark"] .badge-em_conversa { background: #3a2a0c; color: #fcd34d; border-color: #5a4514; }
+  [data-theme="dark"] .badge-convertido  { background: #14321f; color: #6ee7a3; border-color: #1f4830; }
+  [data-theme="dark"] .badge-rejeitado   { background: #3a1818; color: #fca5a5; border-color: #5c2528; }
+
+  .prospect-empty {
+    text-align: center; padding: 48px 20px;
+    color: var(--text-mut); font-size: 13px;
+  }
+
+  /* ─── Antes/Depois modal ───────────────────────────────────── */
+  .ab-modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(15, 23, 42, .6);
+    backdrop-filter: blur(8px);
+    z-index: 1000; align-items: center; justify-content: center;
+  }
+  .ab-modal-overlay.open { display: flex; }
+  .ab-modal {
+    background: var(--surface); border-radius: var(--radius-lg);
+    padding: 24px;
+    width: min(680px, 95vw);
+    box-shadow: var(--shadow-xl);
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .ab-modal h3 { font-size: 15px; font-weight: 700; }
+  .ab-modal .ab-row { display: flex; gap: 16px; }
+  .ab-upload-box {
+    flex: 1; border: 2px dashed var(--border-3);
+    border-radius: var(--radius);
+    padding: 16px; text-align: center; cursor: pointer;
+    transition: all .15s var(--ease);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .ab-upload-box:hover { border-color: var(--accent); background: var(--accent-sf); }
+  .ab-upload-box input { display: none; }
+  .ab-upload-box .ab-label { font-size: 11px; font-weight: 700; color: var(--text-mut); text-transform: uppercase; letter-spacing: .04em; }
+  .ab-upload-box .ab-hint  { font-size: 11px; color: var(--text-soft); }
+  .ab-preview { width: 100%; max-height: 180px; object-fit: cover; border-radius: var(--radius-sm); display: none; }
+  .ab-preview.loaded { display: block; }
+  .ab-comparacao { width: 100%; border-radius: var(--radius-sm); display: none; }
+  .ab-comparacao.loaded { display: block; }
+  .badge-abordagem-padrao       { background: var(--surface-3); color: var(--text-mut); font-size: 10px; padding: 2px 7px; border-radius: 5px; font-weight: 700; }
+  .badge-abordagem-antes_depois { background: #fef3c7; color: #92400e; font-size: 10px; padding: 2px 7px; border-radius: 5px; font-weight: 700; }
+  [data-theme="dark"] .badge-abordagem-antes_depois { background: #3a2a0c; color: #fcd34d; }
+
+  /* ─── Lote layout ───────────────────────────────────────────── */
+  .prospect-layout {
+    display: flex; gap: 14px; flex: 1; min-height: 0; overflow: hidden;
+  }
+  .lote-sidebar {
+    width: 220px; flex-shrink: 0;
+    display: flex; flex-direction: column; gap: 6px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .lote-sidebar-title {
+    font-size: 10.5px; font-weight: 700; color: var(--text-mut);
+    text-transform: uppercase; letter-spacing: .05em;
+    padding: 4px 4px 8px;
+  }
+  .lote-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 11px 13px;
+    cursor: pointer; transition: all .15s var(--ease);
+    display: flex; flex-direction: column; gap: 4px;
+    box-shadow: var(--shadow-xs);
+  }
+  .lote-item:hover {
+    border-color: var(--border-3);
+    transform: translateX(2px);
+  }
+  .lote-item.active {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, var(--accent-sf) 0%, var(--accent-sf2) 100%);
+    box-shadow: var(--shadow-md), inset 0 0 0 1px var(--accent-sf2);
+  }
+  .lote-item-name {
+    font-size: 13px; font-weight: 700; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    letter-spacing: -0.01em;
+  }
+  .lote-item-meta { font-size: 11px; color: var(--text-mut); }
+  .lote-item-pend {
+    font-size: 10.5px; font-weight: 700; color: var(--prospect);
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+
+  .lote-main { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow: hidden; }
+
+  /* ─── CSV import & lote status ─────────────────────────────── */
+  .csv-upload-row {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px 16px;
+    box-shadow: var(--shadow-xs);
+  }
+  .csv-upload-row label.csv-label {
+    font-size: 11.5px; font-weight: 700; color: var(--text);
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+  #csv-file-input { display: none; }
+  .btn-csv-choose {
+    font-family: inherit; font-size: 12px;
+    padding: 7px 14px; border-radius: var(--radius-sm);
+    border: 1px dashed var(--border-3); background: var(--surface-2);
+    color: var(--text-mut); cursor: pointer;
+    transition: all .15s var(--ease);
+    white-space: nowrap; font-weight: 600;
+  }
+  .btn-csv-choose:hover {
+    border-color: var(--accent); color: var(--accent);
+    border-style: solid; background: var(--accent-sf);
+  }
+  #csv-filename { font-size: 12px; color: var(--text-mut); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #csv-lote-name {
+    font-family: inherit; font-size: 12px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 7px 11px; color: var(--text); background: var(--surface-2);
+    width: 180px; transition: all .15s var(--ease);
+  }
+  #csv-lote-name:focus { outline: none; border-color: var(--accent); box-shadow: var(--shadow-focus); background: var(--surface); }
+
+  .lote-status-bar {
+    display: none;
+    background: linear-gradient(135deg, var(--entregue-sf) 0%, var(--entregue-sf) 100%);
+    border: 1px solid var(--entregue-bd);
+    border-radius: var(--radius); padding: 12px 16px;
+    font-size: 12.5px; gap: 12px;
+    align-items: center; flex-wrap: wrap;
+    box-shadow: 0 2px 8px rgba(34, 197, 94, .08);
+  }
+  .lote-status-bar.visible { display: flex; }
+  .lote-progress {
+    font-weight: 700; color: var(--entregue);
+    font-variant-numeric: tabular-nums;
+  }
+  .lote-current  { color: var(--text-2); flex: 1; font-weight: 500; }
+  .lote-wait     { color: #0891b2; font-size: 11.5px; font-weight: 600; }
+  .lote-prog-bar {
+    width: 100%; height: 6px; background: rgba(34, 197, 94, .15);
+    border-radius: 999px; margin-top: 6px; overflow: hidden;
+  }
+  .lote-prog-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #22c55e, #16a34a);
+    border-radius: 999px;
+    transition: width .5s var(--ease);
+    box-shadow: 0 0 8px rgba(34, 197, 94, .4);
+  }
+
+  /* ─── Parent card ─────────── */
+  .parent-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
+    transition: all .15s var(--ease);
+  }
+  .parent-card:hover {
+    border-color: var(--border-3);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+  .parent-card[draggable="true"] { cursor: grab; }
+  .parent-card[draggable="true"]:active { cursor: grabbing; }
+  .parent-card.dragging {
+    opacity: .45;
+    transform: scale(.97) rotate(-1deg);
+    box-shadow: var(--shadow-lg);
+  }
+  /* Coluna realçada como destino de drop */
+  .col.drop-target .col-body {
+    outline: 2px dashed var(--accent);
+    outline-offset: -3px;
+    background: var(--accent-sf);
+    border-radius: var(--radius);
+  }
+  .col.drop-target .col-head { color: var(--accent); }
+
+  .parent-head {
+    padding: 12px 14px 10px;
+    cursor: pointer;
+    background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+    border-bottom: 1px solid var(--border-2);
+    transition: background .15s;
+    user-select: none;
+  }
+  .parent-head:hover { background: var(--surface-3); }
+  .parent-head:active { background: var(--bg-2); }
+
+  .parent-info { display: flex; align-items: baseline; gap: 8px; }
+  .parent-name { font-size: 13.5px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+  .parent-phone {
+    font-size: 11.5px; color: var(--text-mut);
+    font-variant-numeric: tabular-nums;
+  }
+  .parent-conv-hint {
+    font-size: 10px; color: var(--accent); opacity: .8;
+    font-weight: 700; margin-left: auto; flex: none;
+    text-transform: uppercase; letter-spacing: .04em;
+  }
+  .parent-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+
+  .status-pill {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    letter-spacing: .02em;
+  }
+  .sp-pronto               { background: var(--pronto); color: #fff; }
+  .sp-ajuste               { background: var(--ajuste); color: #fff; }
+  .sp-aguardando_pagamento { background: var(--aguard); color: #fff; }
+  .sp-entregue             { background: var(--entregue); color: #fff; }
+  .sp-fechado              { background: var(--fechado); color: #fff; }
+
+  .child-cards { display: flex; flex-direction: column; }
+
+  .parent-card .card {
+    border: none; border-radius: 0; box-shadow: none;
+    border-top: 1px solid var(--border-2);
+    background: var(--surface);
+  }
+  .parent-card .card:hover { border-color: transparent; box-shadow: none; transform: none; background: var(--surface-2); }
+
+  /* ─── Modal: conversa completa ─────────────────── */
+  .modal-conv {
+    max-width: 1000px; width: 96vw;
+    height: 84vh; max-height: 84vh;
+    display: flex; flex-direction: column;
+    border-radius: var(--radius-lg); overflow: hidden;
+  }
+  .conv-header {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; gap: 12px;
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--border);
+    flex: none; background: var(--surface);
+  }
+  .conv-header h3 { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+  .conv-header p  { font-size: 12px; color: var(--text-mut); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .conv-header-btns { display: flex; gap: 7px; align-items: center; flex: none; }
+
+  .conv-body { display: flex; flex: 1; min-height: 0; }
+
+  .conv-feed {
+    flex: 1; overflow-y: auto; padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 6px;
+    border-right: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .conv-sidebar {
+    width: 280px; flex: none; overflow-y: auto;
+    padding: 14px; display: flex; flex-direction: column; gap: 8px;
+    background: var(--surface);
+  }
+  .conv-sidebar-title {
+    font-size: 10.5px; font-weight: 700; color: var(--text-mut);
+    text-transform: uppercase; letter-spacing: .05em;
+    margin-bottom: 2px;
+  }
+  .cci {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 10px 12px;
+    transition: all .15s var(--ease);
+  }
+  .cci-head { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; flex-wrap: wrap; }
+  .cci-id   { font-weight: 700; color: var(--text-soft); font-size: 11px; }
+  .cci-val  { font-size: 11px; font-weight: 700; color: var(--text); margin-left: auto; }
+  .cci-prompt {
+    font-size: 11px; color: var(--text-mut); line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .cci.cci-uploadable {
+    cursor: pointer;
+    transition: all .15s var(--ease);
+  }
+  .cci.cci-uploadable:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-focus);
+  }
+  .cci-upload-hint {
+    margin-top: 7px;
+    font-size: 10.5px; font-weight: 700; color: var(--accent);
+    display: flex; align-items: center; gap: 4px;
+  }
+
+  /* ─── Human takeover ─────────────────────────────────────────── */
+  .grp.paused {
+    background: linear-gradient(90deg, var(--posvendas-sf), transparent);
+    border-left: 3px solid #f59e0b;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    margin-left: -4px; padding-left: 4px;
+  }
+  .btn-pause {
+    font-family: inherit; font-size: 10.5px; font-weight: 700;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 3px 9px; cursor: pointer; background: var(--surface);
+    color: var(--text-mut); transition: all .15s var(--ease); white-space: nowrap;
+    flex: none;
+  }
+  .btn-pause:hover { border-color: #d97706; color: #d97706; background: #fffbeb; }
+  .btn-pause.paused {
+    background: #fef3c7; color: #b45309; border-color: #f59e0b;
+  }
+  .btn-pause.paused:hover { background: #fde68a; }
+
+  .manual-send {
+    display: flex; gap: 6px; padding: 8px 10px 4px;
+    border-top: 1px dashed #f59e0b; margin-top: 4px;
+  }
+  .manual-send input {
+    flex: 1; font-family: inherit; font-size: 12.5px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 7px 11px; color: var(--text); background: var(--surface);
+    transition: all .15s var(--ease);
+  }
+  .manual-send input:focus { outline: none; border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, .15); }
+  .manual-send button {
+    font-family: inherit; font-size: 12px; font-weight: 700;
+    border: none; border-radius: var(--radius-sm);
+    padding: 7px 13px; cursor: pointer;
+    background: linear-gradient(180deg, #f59e0b, #d97706);
+    color: #fff;
+    transition: all .15s var(--ease);
+    box-shadow: 0 2px 6px rgba(245, 158, 11, .25);
+  }
+  .manual-send button:hover { background: linear-gradient(180deg, #d97706, #b45309); }
+  .manual-send button:disabled { opacity: .5; cursor: not-allowed; }
+
+  .paused-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px; font-weight: 700; color: #b45309;
+    background: #fef3c7; border: 1px solid #f59e0b;
+    border-radius: 999px; padding: 2px 8px; flex: none;
+    letter-spacing: .02em;
+  }
+
+  /* ─── Tab panels ──────────────────────────────────────── */
+  .tab-panel {
+    display: none; flex: 1; overflow-y: auto;
+    padding: 22px; flex-direction: column; gap: 18px;
+  }
+  .tab-panel.visible { display: flex; }
+
+  /* ─── Financeiro KPIs ─────────────────────────────────────── */
+  .fin-kpis {
+    display: flex; gap: 12px; flex-wrap: wrap;
+  }
+  .fin-kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    flex: 1; min-width: 160px;
+    box-shadow: var(--shadow-xs);
+    transition: all .15s var(--ease);
+    position: relative;
+    overflow: hidden;
+  }
+  .fin-kpi:hover {
+    border-color: var(--border-3);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+  .fin-kpi::before {
+    content: "";
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), #a855f7);
+    opacity: 0;
+    transition: opacity .15s;
+  }
+  .fin-kpi:hover::before { opacity: 1; }
+  .fin-kpi .kpi-label {
+    font-size: 10.5px; font-weight: 700;
+    color: var(--text-mut); text-transform: uppercase;
+    letter-spacing: .05em; margin-bottom: 8px;
+  }
+  .fin-kpi .kpi-val {
+    font-size: 26px; font-weight: 800; color: var(--text);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+    background: linear-gradient(180deg, var(--text) 0%, var(--text-2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .fin-kpi .kpi-sub {
+    font-size: 11.5px; color: var(--text-soft);
+    margin-top: 4px; font-weight: 500;
+  }
+
+  .fin-charts { display: flex; gap: 16px; flex-wrap: wrap; flex: none; }
+  .fin-chart-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+    flex: 1; min-width: 320px;
+    box-shadow: var(--shadow-xs);
+  }
+  .fin-chart-box h4 {
+    font-size: 12px; font-weight: 700; color: var(--text-mut);
+    text-transform: uppercase; letter-spacing: .05em;
+    margin-bottom: 16px;
+  }
+
+  /* Funnel */
+  .funnel { display: flex; flex-direction: column; gap: 6px; }
+  .funnel-row { display: flex; align-items: center; gap: 12px; }
+  .funnel-bar-wrap { flex: 1; background: var(--surface-3); border-radius: 6px; height: 22px; overflow: hidden; }
+  .funnel-bar { height: 100%; border-radius: 6px; min-width: 4px; transition: width .6s var(--ease); }
+  .funnel-label { font-size: 11.5px; font-weight: 600; color: var(--text); width: 130px; flex: none; }
+  .funnel-num {
+    font-size: 11.5px; color: var(--text-mut); width: 32px;
+    text-align: right; flex: none; font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .cat-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .cat-name { font-size: 12px; color: var(--text); width: 90px; flex: none; text-transform: capitalize; font-weight: 500; }
+  .cat-bar-wrap { flex: 1; background: var(--surface-3); border-radius: 6px; height: 18px; overflow: hidden; }
+  .cat-bar { height: 100%; background: linear-gradient(90deg, var(--accent), #a855f7); border-radius: 6px; transition: width .6s var(--ease); }
+  .cat-val {
+    font-size: 11.5px; color: var(--text-mut); width: 70px;
+    text-align: right; flex: none;
+    font-variant-numeric: tabular-nums; font-weight: 600;
+  }
+
+  /* ─── Portfólio ─────────────────────────────────────────────────── */
+  .portfolio-toolbar {
+    display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 18px;
+    box-shadow: var(--shadow-xs);
+  }
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 14px;
+  }
+  .portfolio-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    transition: all .18s var(--ease);
+    box-shadow: var(--shadow-xs);
+  }
+  .portfolio-item:hover {
+    border-color: var(--border-3);
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-3px);
+  }
+  .portfolio-item img {
+    width: 100%; height: 150px; object-fit: cover; display: block;
+    background: var(--surface-2);
+  }
+  .portfolio-item .pi-body { padding: 10px 12px; }
+  .portfolio-item .pi-cat {
+    font-size: 10px; font-weight: 700; color: var(--accent);
+    text-transform: uppercase; letter-spacing: .06em;
+  }
+  .portfolio-item .pi-desc { font-size: 11.5px; color: var(--text-mut); margin-top: 4px; line-height: 1.4; }
+  .portfolio-item .pi-actions { display: flex; gap: 6px; padding: 0 12px 11px; }
+  .portfolio-item.inactive { opacity: .5; filter: grayscale(.3); }
+  .portfolio-empty { text-align: center; padding: 60px 20px; color: var(--text-mut); font-size: 13px; }
+
+  /* ─── Configurações ─────────────────────────────────────────────── */
+  .config-section {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px;
+    box-shadow: var(--shadow-xs);
+  }
+  .config-section h3 {
+    font-size: 14px; font-weight: 700; margin-bottom: 16px;
+    letter-spacing: -0.015em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .config-section h3::before {
+    content: "";
+    width: 3px; height: 15px;
+    background: linear-gradient(180deg, var(--accent), #a855f7);
+    border-radius: 2px;
+  }
+  .config-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .config-field label {
+    display: block; font-size: 10.5px; font-weight: 700;
+    color: var(--text-mut); margin-bottom: 5px;
+    text-transform: uppercase; letter-spacing: .04em;
+  }
+  .config-field input {
+    width: 100%; font-family: inherit; font-size: 13px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 9px 11px; color: var(--text); background: var(--surface-2);
+    box-sizing: border-box; transition: all .15s var(--ease);
+  }
+  .config-field input:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: var(--shadow-focus); background: var(--surface);
+  }
+  .optout-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
+  .optout-table th { text-align: left; padding: 10px 14px; font-size: 10.5px; font-weight: 700; color: var(--text-mut); text-transform: uppercase; letter-spacing: .04em; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+  .optout-table td { padding: 10px 14px; border-bottom: 1px solid var(--border-2); color: var(--text); }
+  .optout-table tr:last-child td { border-bottom: none; }
+  .optout-table tr:hover td { background: var(--surface-2); }
+
+  /* ─── Auditoria ──────────────────────────────────────────────────── */
+  .audit-toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .audit-table-wrap {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow-x: auto; overflow-y: auto;
+    max-height: calc(100vh - 280px);
+    box-shadow: var(--shadow-xs);
+  }
+  .audit-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .audit-table th {
+    text-align: left; padding: 10px 14px;
+    font-size: 10.5px; font-weight: 700; color: var(--text-mut);
+    text-transform: uppercase; letter-spacing: .04em;
+    background: var(--surface-2); border-bottom: 1px solid var(--border);
+    white-space: nowrap; position: sticky; top: 0; z-index: 1;
+  }
+  .audit-table td { padding: 10px 14px; border-bottom: 1px solid var(--border-2); vertical-align: middle; }
+  .audit-table tr:last-child td { border-bottom: none; }
+  .audit-table tr:hover td { background: var(--surface-2); }
+  .audit-action {
+    font-weight: 700; color: var(--accent);
+    font-family: var(--mono); font-size: 11px;
+    background: var(--accent-sf);
+    padding: 2px 8px; border-radius: 5px;
+    display: inline-block;
+  }
+  .audit-details { color: var(--text-mut); font-size: 11px; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .small-input {
+    font-family: inherit; font-size: 12.5px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 7px 11px; color: var(--text);
+    background: var(--surface-2); transition: all .15s var(--ease);
+  }
+  .small-input:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: var(--shadow-focus); background: var(--surface);
+  }
+
+  /* ─── Glow effects on hover for premium feel ─────────────────── */
+  .card, .pv-card, .prospect-kcard, .parent-card, .fin-kpi {
+    will-change: transform;
+  }
+
+  /* ─── Theme toggle button ──────────────────────────────────────── */
+  .theme-toggle {
+    width: 36px; height: 36px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-2);
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    transition: all .2s var(--ease);
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
+    position: relative;
+  }
+  .theme-toggle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+  .theme-toggle:active { transform: translateY(0); }
+  .theme-toggle .ti-sun { display: none; }
+  .theme-toggle .ti-moon { display: inline; }
+  [data-theme="dark"] .theme-toggle .ti-sun { display: inline; }
+  [data-theme="dark"] .theme-toggle .ti-moon { display: none; }
+
+  /* Smooth theme transitions */
+  .topbar, .monitor, .board, .card, .pv-card, .prospect-kcard,
+  .parent-card, .fin-kpi, .col-count, .chip, .pill, .lote-item,
+  .modal, .toast, .btn, .field input, .field textarea,
+  .field-inline input, .config-field input, .prospect-table-wrap,
+  .audit-table-wrap, .csv-upload-row, .prospect-add, .config-section,
+  .portfolio-item, .fin-chart-box, .conv-feed, .conv-sidebar, .cci,
+  .board-tabs, .board-tab, .lote-status-bar, .panel-head,
+  .prospect-table th, .prospect-table td, .audit-table th,
+  .audit-table td, .optout-table th, .optout-table td {
+    transition: background-color .25s var(--ease), border-color .25s var(--ease),
+                color .25s var(--ease), box-shadow .25s var(--ease);
+  }
+
+  /* ─── Responsive ────────────────────────────────────────────────── */
+  @media (max-width: 1100px) {
+    .monitor { width: 320px; }
+    .col { min-width: 270px; }
+  }
+  @media (max-width: 860px) {
+    body { overflow: auto; }
+    .layout { flex-direction: column; height: auto; }
+    .monitor { width: auto; border-right: none; border-bottom: 1px solid var(--border); height: 340px; }
+    .board { height: auto; }
+    .topstats { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── Top bar ─────────────────────────────────────────────────────── -->
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">Imagen<b>AI</b></span>
+    <span class="tag">Atendimento</span>
+  </div>
+  <div class="topstats">
+    <div class="chip">Clientes <b id="s-clientes">0</b></div>
+    <div class="chip">Mensagens <b id="s-msgs">0</b></div>
+    <div class="chip">Cards ativos <b id="s-cards">0</b></div>
+    <div class="chip">Hoje <b id="s-hoje">R$ 0</b></div>
+    <div class="chip">Total <b id="s-total">R$ 0</b></div>
+    <div class="chip">Conversão <b id="s-conv">0%</b></div>
+    <button class="btn btn-ghost" id="btn-export" style="font-size:11px;padding:5px 10px;height:30px;" title="Exportar CSV financeiro">⬇ CSV</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="health">
+    <div class="pill"><span class="dot" id="d-zapi"></span><span id="t-zapi">Z-API</span></div>
+    <div class="pill"><span class="dot live on" id="d-conn"></span><span id="t-conn">Conectado</span></div>
+    <button class="theme-toggle" id="theme-toggle" title="Alternar tema (claro/escuro)" aria-label="Alternar tema">
+      <span class="ti-moon">🌙</span><span class="ti-sun">☀️</span>
+    </button>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- ─── Monitor ──────────────────────────────────────────────────── -->
+  <aside class="monitor" id="monitor-panel">
+    <div class="panel-head">
+      <h2>Conversas ao vivo</h2>
+      <span class="sub" id="feed-sub">—</span>
+      <button class="monitor-toggle" id="monitor-toggle" title="Recolher painel">◀</button>
+    </div>
+    <div class="feed" id="feed">
+      <div class="feed-empty">Carregando conversas…</div>
+    </div>
+  </aside>
+
+  <!-- ─── Board ────────────────────────────────────────────────────── -->
+  <main class="board">
+
+    <!-- Tab bar -->
+    <div class="board-tabs">
+      <button class="board-tab active" data-tab="board">📋 Board</button>
+      <button class="board-tab" data-tab="prospeccao">📱 Prospecção <span id="prospect-count-badge" style="display:none;background:var(--accent);color:#fff;font-size:10px;padding:1px 6px;border-radius:999px;margin-left:4px;">0</span></button>
+      <button class="board-tab" data-tab="financeiro">📊 Financeiro</button>
+      <button class="board-tab" data-tab="portfolio">🖼️ Portfólio</button>
+      <button class="board-tab" data-tab="config">⚙️ Configurações</button>
+      <button class="board-tab" data-tab="auditoria">📋 Auditoria</button>
+      <button class="board-tab" data-tab="abteste">🧪 A/B Teste</button>
+    </div>
+
+    <!-- Board kanban (default tab) -->
+    <div id="tab-board" class="columns">
+      <div class="col" data-status="prospeccao">
+        <div class="col-head">
+          <span class="col-mark"></span>
+          <span class="col-title">Prospecção</span>
+          <span class="col-count" id="c-prospeccao">0</span>
+        </div>
+        <div class="col-body" id="col-prospeccao"></div>
+      </div>
+      <div class="col" data-status="conversando">
+        <div class="col-head">
+          <span class="col-mark"></span>
+          <span class="col-title">💬 Conversando</span>
+          <span class="col-count" id="c-conversando">0</span>
+        </div>
+        <div class="col-body" id="col-conversando"></div>
+      </div>
+      <div class="col" data-status="pronto">
+        <div class="col-head">
+          <span class="col-mark"></span>
+          <span class="col-title">Pronto para gerar</span>
+          <span class="col-count" id="c-pronto">0</span>
+        </div>
+        <div class="col-body" id="col-pronto"></div>
+      </div>
+      <div class="col" data-status="ajuste">
+        <div class="col-head">
+          <span class="col-mark"></span>
+          <span class="col-title">Em ajuste</span>
+          <span class="col-count" id="c-ajuste">0</span>
+        </div>
+        <div class="col-body" id="col-ajuste"></div>
+      </div>
+      <div class="col" data-status="entregue">
+        <div class="col-head">
+          <span class="col-mark"></span>
+          <span class="col-title">Entregue</span>
+          <span class="col-count" id="c-entregue">0</span>
+        </div>
+        <div class="col-body" id="col-entregue"></div>
+      </div>
+      <div class="col" data-status="aguardando_pagamento">
+        <div class="col-head">
+          <span class="col-mark"></span>
+          <span class="col-title">Aguardando Pagamento</span>
+          <span class="col-count" id="c-aguardando_pagamento">0</span>
+        </div>
+        <div class="col-body" id="col-aguardando_pagamento"></div>
+      </div>
+      <div class="col" data-status="fechado">
+        <div class="col-head">
+          <span class="col-mark"></span>
+          <span class="col-title">Finalizado</span>
+          <span class="col-count" id="c-fechado">0</span>
+        </div>
+        <div class="col-body" id="col-fechado"></div>
+      </div>
+      <div class="col" data-status="pos_vendas">
+        <div class="col-head">
+          <span class="col-mark"></span>
+          <span class="col-title">🤝 Pós-Vendas</span>
+          <span class="col-count" id="c-pos_vendas">0</span>
+        </div>
+        <div class="col-body" id="col-pos_vendas"></div>
+      </div>
+    </div>
+
+    <!-- Prospecção tab -->
+    <div id="prospect-panel">
+
+      <!-- Formulário de cadastro (individual) -->
+      <div class="prospect-add">
+        <div class="field-inline" style="min-width:120px;">
+          <label>Telefone (com DDD)</label>
+          <input type="tel" id="p-phone" placeholder="55119..." autocomplete="off">
+        </div>
+        <div class="field-inline" style="min-width:110px;">
+          <label>Nome</label>
+          <input type="text" id="p-nome" placeholder="João Silva" autocomplete="off">
+        </div>
+        <div class="field-inline" style="flex:2;">
+          <label>Tipo de negócio</label>
+          <input type="text" id="p-negocio" placeholder="Ex.: loja de tênis, restaurante japonês…" autocomplete="off">
+        </div>
+        <div class="field-inline" style="min-width:110px;">
+          <label>Lote</label>
+          <input type="text" id="p-lote" placeholder="Ex.: Lote 1" autocomplete="off" list="lote-datalist">
+          <datalist id="lote-datalist"></datalist>
+        </div>
+        <button class="btn btn-primary" id="btn-add-prospect" style="flex:none;white-space:nowrap;height:36px;">+ Adicionar</button>
+      </div>
+
+      <!-- Upload CSV -->
+      <div class="csv-upload-row">
+        <label class="csv-label">📄 Importar CSV:</label>
+        <input type="file" id="csv-file-input" accept=".csv,text/csv">
+        <button class="btn-csv-choose" id="btn-csv-choose">Escolher arquivo</button>
+        <span id="csv-filename">nenhum arquivo selecionado</span>
+        <input type="text" id="csv-lote-name" placeholder="Nome do lote (ex: Lojas SP)" list="lote-datalist">
+        <button class="btn btn-primary" id="btn-csv-import" style="font-size:12px;" disabled>⬆ Importar</button>
+      </div>
+
+      <!-- Busca automática (web scraping OSM) -->
+      <div class="csv-upload-row" style="background:linear-gradient(135deg,var(--accent-sf) 0%,var(--surface) 100%);border-color:var(--accent-sf2);">
+        <label class="csv-label">🔍 Buscar prospects:</label>
+        <span style="font-size:11.5px;color:var(--text-mut);flex:1;min-width:200px;">
+          Captura automaticamente contatos comerciais públicos via OpenStreetMap (restaurantes, lojas, salões…).
+        </span>
+        <button class="btn btn-primary" id="btn-scrape-open" style="font-size:12px;">🌐 Buscar no mapa</button>
+      </div>
+
+      <!-- Layout: sidebar de lotes + tabela principal -->
+      <div class="prospect-layout">
+
+        <!-- Sidebar de lotes -->
+        <div class="lote-sidebar" id="lote-sidebar">
+          <span class="lote-sidebar-title">Lotes</span>
+          <div class="lote-item active" data-lote="__all__" id="lote-all">
+            <div class="lote-item-name">🗂 Todos</div>
+            <div class="lote-item-meta" id="lote-all-meta">—</div>
+          </div>
+          <!-- lotes dinâmicos inseridos aqui -->
+        </div>
+
+        <!-- Coluna principal -->
+        <div class="lote-main">
+
+          <!-- Barra de ações do lote selecionado -->
+          <div class="prospect-toolbar">
+            <span class="label" id="lote-toolbar-label">Lote:</span>
+            <button class="btn btn-primary" id="btn-disparar-lote" style="font-size:12px;">🚀 Enviar lote</button>
+            <button class="btn btn-soft" id="btn-disparar-pendentes" style="font-size:12px;">⚡ Disparar agora</button>
+            <button class="btn btn-soft" id="btn-followup" style="font-size:12px;">🔁 Follow-ups (+24h)</button>
+            <button class="btn btn-ghost" id="btn-config-lote" style="font-size:12px;display:none;" title="Configurar lote">⚙️ Config. lote</button>
+            <button class="btn btn-ghost" id="btn-reload-prospects" style="font-size:12px;" title="Atualizar">⟳</button>
+          </div>
+
+          <!-- Indicador de imagem configurada (compacto) -->
+          <div id="lote-img-badge" style="display:none;font-size:11.5px;color:var(--accent-d);font-weight:600;
+               padding:5px 12px;background:var(--accent-sf);border:1px solid var(--accent-sf2);
+               border-radius:999px;margin-bottom:8px;width:fit-content;letter-spacing:-0.005em;
+               box-shadow:var(--shadow-xs);">
+            🖼️ <span id="lote-img-badge-name">imagem configurada</span>
+          </div>
+
+          <!-- Status do disparo em andamento -->
+          <div class="lote-status-bar" id="lote-status-bar">
+            <span class="lote-progress" id="lote-prog-text">0 / 0</span>
+            <span class="lote-current" id="lote-current-text"></span>
+            <span class="lote-wait" id="lote-wait-text"></span>
+            <button id="btn-parar-lote" onclick="pararLote()"
+              style="margin-left:8px;padding:5px 12px;font-size:11.5px;font-weight:700;
+                     background:linear-gradient(180deg,#ef4444,#dc2626);color:#fff;
+                     border:none;border-radius:8px;cursor:pointer;white-space:nowrap;
+                     box-shadow:0 2px 6px rgba(239,68,68,.25);letter-spacing:-0.005em;
+                     transition:all .15s cubic-bezier(.4,0,.2,1);">⏹ Parar</button>
+            <div style="width:100%">
+              <div class="lote-prog-bar"><div class="lote-prog-fill" id="lote-prog-fill" style="width:0%"></div></div>
+            </div>
+          </div>
+
+          <!-- Tabela de prospectos -->
+          <div class="prospect-table-wrap">
+            <table class="prospect-table">
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Telefone</th>
+                  <th>Negócio</th>
+                  <th>Status</th>
+                  <th>Tentativas</th>
+                  <th>Último envio</th>
+                  <th style="width:120px;">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="prospect-tbody">
+                <tr><td colspan="7" class="prospect-empty">Carregando…</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div><!-- /lote-main -->
+      </div><!-- /prospect-layout -->
+
+    </div><!-- /prospect-panel -->
+
+    <!-- ─── Financeiro ────────────────────────────────────────────── -->
+    <div id="tab-financeiro" class="tab-panel">
+
+      <!-- KPIs -->
+      <div class="fin-kpis" id="fin-kpis">
+        <div class="fin-kpi"><div class="kpi-label">Faturamento total</div><div class="kpi-val" id="fin-total">R$ 0</div><div class="kpi-sub">cobrado</div></div>
+        <div class="fin-kpi"><div class="kpi-label">Faturamento hoje</div><div class="kpi-val" id="fin-hoje">R$ 0</div><div class="kpi-sub">cobrado hoje</div></div>
+        <div class="fin-kpi"><div class="kpi-label">Ticket médio</div><div class="kpi-val" id="fin-ticket">R$ 0</div><div class="kpi-sub">pedidos pagos</div></div>
+        <div class="fin-kpi"><div class="kpi-label">Conversão</div><div class="kpi-val" id="fin-conv">0%</div><div class="kpi-sub">fechados/total</div></div>
+        <div class="fin-kpi"><div class="kpi-label">Entrega média</div><div class="kpi-val" id="fin-delivery">0h</div><div class="kpi-sub">criação → fechamento</div></div>
+      </div>
+
+      <div class="fin-charts">
+
+        <!-- Receita 30 dias — canvas -->
+        <div class="fin-chart-box" style="flex:2;min-width:380px;">
+          <h4>Receita últimos 30 dias (R$)</h4>
+          <canvas id="chart-revenue" height="180"></canvas>
+          <div id="chart-revenue-empty" style="display:none;text-align:center;padding:40px;color:var(--text-soft);font-size:12px;">Nenhuma receita no período</div>
+        </div>
+
+        <!-- Funil de conversão -->
+        <div class="fin-chart-box" style="flex:1;min-width:260px;">
+          <h4>Funil de conversão</h4>
+          <div class="funnel" id="fin-funnel"></div>
+        </div>
+
+      </div>
+
+      <!-- Receita por categoria -->
+      <div class="fin-chart-box">
+        <h4>Receita por categoria</h4>
+        <div id="fin-cats"></div>
+      </div>
+
+    </div><!-- /tab-financeiro -->
+
+    <!-- ─── Portfólio ──────────────────────────────────────────────── -->
+    <div id="tab-portfolio" class="tab-panel">
+
+      <!-- Adicionar item -->
+      <div class="portfolio-toolbar">
+        <div class="field-inline" style="min-width:260px;">
+          <label>URL da imagem (ou faça upload via card)</label>
+          <input type="url" id="ptf-url" placeholder="https://… ou /uploads/…" autocomplete="off">
+        </div>
+        <div class="field-inline" style="min-width:130px;">
+          <label>Categoria</label>
+          <input type="text" id="ptf-cat" placeholder="produto, moda, banner…" value="geral" autocomplete="off">
+        </div>
+        <div class="field-inline" style="flex:2;">
+          <label>Descrição (opcional)</label>
+          <input type="text" id="ptf-desc" placeholder="Ex.: bolsa de couro fundo branco" autocomplete="off">
+        </div>
+        <button class="btn btn-primary" id="btn-add-ptf" style="flex:none;height:36px;white-space:nowrap;">+ Adicionar</button>
+      </div>
+
+      <!-- Grid de imagens -->
+      <div class="portfolio-grid" id="portfolio-grid">
+        <div class="portfolio-empty">Carregando portfólio…</div>
+      </div>
+
+    </div><!-- /tab-portfolio -->
+
+    <!-- ─── Configurações ──────────────────────────────────────────── -->
+    <div id="tab-config" class="tab-panel">
+
+      <!-- Preços -->
+      <div class="config-section">
+        <h3>💰 Tabela de Preços</h3>
+        <div class="config-grid">
+          <div class="config-field">
+            <label>Preço base (R$)</label>
+            <input type="number" id="cfg-base" min="0" step="1" placeholder="50">
+          </div>
+          <div class="config-field">
+            <label>Preço mínimo (R$)</label>
+            <input type="number" id="cfg-min" min="0" step="1" placeholder="30">
+          </div>
+          <div class="config-field">
+            <label>Preço vídeo (R$)</label>
+            <input type="number" id="cfg-video" min="0" step="1" placeholder="50">
+          </div>
+          <div class="config-field">
+            <label>Qtd. mínima desconto</label>
+            <input type="number" id="cfg-bulk-thresh" min="1" step="1" placeholder="5">
+          </div>
+          <div class="config-field">
+            <label>% desconto em lote</label>
+            <input type="number" id="cfg-bulk-pct" min="0" max="100" step="1" placeholder="10">
+          </div>
+          <div class="config-field">
+            <label>Chave Pix</label>
+            <input type="text" id="cfg-pix" placeholder="pix@teste.com">
+          </div>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:8px;">
+          <button class="btn btn-primary" id="btn-save-config" style="flex:none;">Salvar configurações</button>
+          <button class="btn btn-ghost" id="btn-reload-config" style="flex:none;">↺ Recarregar</button>
+        </div>
+      </div>
+
+      <!-- Opt-out LGPD -->
+      <div class="config-section">
+        <h3>🔒 Opt-out LGPD</h3>
+        <p style="font-size:12.5px;color:var(--text-mut);margin-bottom:12px;">Números que pediram para sair das comunicações. Mensagens desses números são ignoradas automaticamente.</p>
+        <table class="optout-table" id="optout-table">
+          <thead><tr><th>Telefone</th><th>Data</th><th>Motivo</th><th style="width:80px;"></th></tr></thead>
+          <tbody id="optout-tbody"><tr><td colspan="4" style="text-align:center;padding:20px;color:var(--text-soft);">Carregando…</td></tr></tbody>
+        </table>
+      </div>
+
+    </div><!-- /tab-config -->
+
+    <!-- ─── Auditoria ──────────────────────────────────────────────── -->
+    <div id="tab-auditoria" class="tab-panel">
+
+      <div class="audit-toolbar">
+        <input class="small-input" type="text" id="audit-filter-action" placeholder="Filtrar por ação…" style="width:200px;">
+        <input class="small-input" type="text" id="audit-filter-phone" placeholder="Filtrar por telefone…" style="width:160px;">
+        <button class="btn btn-ghost" id="btn-reload-audit" style="font-size:12px;">↺ Atualizar</button>
+        <span id="audit-count" style="font-size:11.5px;color:var(--text-soft);margin-left:4px;"></span>
+      </div>
+
+      <div class="audit-table-wrap">
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>Data/hora</th>
+              <th>Ação</th>
+              <th>Ator</th>
+              <th>Telefone</th>
+              <th>Detalhes</th>
+            </tr>
+          </thead>
+          <tbody id="audit-tbody">
+            <tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-soft);">Carregando…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div><!-- /tab-auditoria -->
+
+    <!-- ─── A/B Teste ─────────────────────────────────────────────── -->
+    <div id="tab-abteste" class="tab-panel">
+
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
+        <h2 style="margin:0;font-size:17px;">🧪 Resultado dos Testes A/B</h2>
+        <button class="btn btn-ghost" id="btn-reload-ab" style="font-size:12px;">↺ Atualizar</button>
+      </div>
+      <p style="color:var(--text-soft);font-size:12.5px;margin-bottom:20px;">
+        Cada experimento testa variações de mensagem. <strong>Won</strong> = card fechado,
+        <strong>Lost</strong> = follow-up esgotado. Variantes com taxa &lt; 30% da melhor são desativadas automaticamente.
+      </p>
+
+      <div id="ab-experiments"></div>
+
+    </div><!-- /tab-abteste -->
+
+  </main>
+
+</div>
+
+<!-- ─── Modal: Configuração de Lote ────────────────────────────────── -->
+<!-- ─── Modal: Buscar prospects (web scraping OSM) ─────────────────── -->
+<div class="overlay" id="ov-scrape" style="display:none;">
+  <div class="modal" style="max-width:520px;width:95%;">
+    <div class="modal-head">
+      <h3>🌐 Buscar prospects no OpenStreetMap</h3>
+      <p>Captura contatos comerciais públicos (com telefone) automaticamente. Resultado vira lote pronto pra disparo.</p>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Cidade</label>
+        <input type="text" id="scr-cidade" placeholder="Ex.: São Paulo, Curitiba, Belo Horizonte…" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Nicho</label>
+        <select id="scr-nicho" style="width:100%;font-family:inherit;font-size:13px;padding:9px 12px;
+                border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--text);">
+          <option value="">Carregando…</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <div class="field" style="flex:2;margin:0;">
+          <label>Nome do lote</label>
+          <input type="text" id="scr-lote" placeholder="(automático)">
+        </div>
+        <div class="field" style="flex:1;margin:0;">
+          <label>Máximo</label>
+          <input type="number" id="scr-max" value="50" min="1" max="500">
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:14px;font-size:12.5px;color:var(--text-2);cursor:pointer;">
+        <input type="checkbox" id="scr-keep-chains" style="width:16px;height:16px;cursor:pointer;">
+        Incluir grandes redes (McDonald's, Habib's, etc) — não recomendado
+      </label>
+      <div class="modal-note" style="margin-top:14px;">
+        <span>ℹ️</span>
+        <span><b>Como funciona:</b> consulta a base pública do OpenStreetMap, filtra negócios com telefone,
+        remove grandes redes e quem já está no seu board. Demora ~10-30s. Dados são públicos e uso é ético.</span>
+      </div>
+      <!-- Status durante a busca -->
+      <div id="scr-status" style="display:none;margin-top:14px;padding:12px 14px;
+           background:var(--surface-3);border-radius:8px;border:1px solid var(--border);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="spinner" style="width:18px;height:18px;border:2px solid var(--border);
+               border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;flex:none;"></div>
+          <div style="font-size:13px;font-weight:600;" id="scr-status-text">Buscando…</div>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-mut);margin-top:6px;" id="scr-status-sub">
+          Consultando OpenStreetMap. Não feche essa janela.
+        </div>
+      </div>
+      <!-- Resultado -->
+      <div id="scr-result" style="display:none;margin-top:14px;padding:14px;
+           background:var(--entregue-sf);border:1px solid var(--entregue-bd);border-radius:8px;">
+        <div style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--entregue);">
+          ✅ <span id="scr-result-title">Lote criado!</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-2);margin-top:8px;line-height:1.6;" id="scr-result-body"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="btn-scrape-close" style="flex:1;">Fechar</button>
+      <button class="btn btn-primary" id="btn-scrape-go" style="flex:2;">🚀 Buscar e criar lote</button>
+    </div>
+  </div>
+</div>
+<style>
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+<div class="overlay" id="ov-lote-config" style="display:none;">
+  <div class="modal" style="max-width:560px;width:95%;max-height:92vh;overflow-y:auto;display:flex;flex-direction:column;gap:0;">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:18px 22px 14px;">
+      <div>
+        <h3 style="margin:0;font-size:16px;">⚙️ Configuração do lote</h3>
+        <div style="font-size:12px;color:var(--text-soft);margin-top:2px;" id="lote-cfg-subtitle">—</div>
+      </div>
+      <button id="lote-cfg-close" class="btn btn-ghost" style="font-size:13px;">✕</button>
+    </div>
+
+    <!-- Imagens Antes / Depois -->
+    <div style="padding:0 22px 18px;border-bottom:1px solid var(--border);">
+      <div style="font-size:12.5px;font-weight:700;margin-bottom:4px;">🖼️ Imagens do disparo</div>
+      <div style="font-size:12px;color:var(--text-soft);margin-bottom:14px;">
+        Serão enviadas para todos os prospectos do lote — primeiro o <b>Antes</b>, depois o <b>Depois</b>.
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+
+        <!-- Slot 1: Antes -->
+        <div style="border:1px solid var(--border);border-radius:10px;padding:12px;">
+          <div style="font-size:11.5px;font-weight:700;color:var(--text-soft);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em;">📷 Antes</div>
+          <div id="cfg-img1-preview" style="display:none;position:relative;margin-bottom:8px;">
+            <img id="cfg-img1-el" src="" alt="antes"
+              style="width:100%;max-height:180px;object-fit:contain;border-radius:7px;border:1px solid var(--border-2);">
+            <button id="btn-cfg-img1-remove" title="Remover"
+              style="position:absolute;top:4px;right:4px;background:rgba(220,38,38,.85);color:#fff;
+                     border:none;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:12px;
+                     display:flex;align-items:center;justify-content:center;">✕</button>
+          </div>
+          <div id="cfg-img1-empty">
+            <label class="btn btn-soft" style="cursor:pointer;font-size:12px;width:100%;justify-content:center;">
+              📎 Escolher
+              <input type="file" id="lote-img-input" accept="image/*" style="display:none;">
+            </label>
+          </div>
+          <div style="font-size:11px;color:var(--text-soft);margin-top:6px;text-align:center;" id="cfg-img1-name">—</div>
+        </div>
+
+        <!-- Slot 2: Depois -->
+        <div style="border:1px solid var(--border);border-radius:10px;padding:12px;">
+          <div style="font-size:11.5px;font-weight:700;color:var(--text-soft);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em;">✨ Depois</div>
+          <div id="cfg-img2-preview" style="display:none;position:relative;margin-bottom:8px;">
+            <img id="cfg-img2-el" src="" alt="depois"
+              style="width:100%;max-height:180px;object-fit:contain;border-radius:7px;border:1px solid var(--border-2);">
+            <button id="btn-cfg-img2-remove" title="Remover"
+              style="position:absolute;top:4px;right:4px;background:rgba(220,38,38,.85);color:#fff;
+                     border:none;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:12px;
+                     display:flex;align-items:center;justify-content:center;">✕</button>
+          </div>
+          <div id="cfg-img2-empty">
+            <label class="btn btn-soft" style="cursor:pointer;font-size:12px;width:100%;justify-content:center;">
+              📎 Escolher
+              <input type="file" id="lote-img2-input" accept="image/*" style="display:none;">
+            </label>
+          </div>
+          <div style="font-size:11px;color:var(--text-soft);margin-top:6px;text-align:center;" id="cfg-img2-name">—</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Mensagem customizada -->
+    <div style="padding:18px 22px;border-bottom:1px solid var(--border);">
+      <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">✏️ Mensagem <span style="font-weight:400;color:var(--text-soft);font-size:11.5px;">(opcional — vai junto com o Depois)</span></div>
+      <div style="font-size:12px;color:var(--text-soft);margin-bottom:10px;">
+        Use <code style="background:var(--surface);padding:1px 4px;border-radius:3px;">{nome}</code> e
+        <code style="background:var(--surface);padding:1px 4px;border-radius:3px;">{negocio}</code> para personalizar.
+        Deixe vazio para usar a mensagem padrão.
+      </div>
+      <textarea id="lote-cfg-msg" rows="5"
+        style="width:100%;box-sizing:border-box;font-size:13px;padding:10px 12px;
+               border:1px solid var(--border);border-radius:8px;resize:vertical;
+               background:var(--surface);color:var(--text);font-family:inherit;"
+        placeholder="Oi {nome}! 👋&#10;Vi que você tem {negocio} e queria te apresentar..."></textarea>
+      <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+        <button id="btn-cfg-msg-limpar" class="btn btn-ghost" style="font-size:11.5px;">Usar mensagem padrão</button>
+      </div>
+    </div>
+
+    <!-- Prévia rápida -->
+    <div style="padding:16px 22px;border-bottom:1px solid var(--border);background:var(--bg-soft,#f9f9f9);">
+      <div style="font-size:12px;font-weight:600;color:var(--text-soft);margin-bottom:8px;">PRÉVIA (como vai aparecer no WhatsApp):</div>
+      <div style="background:#e5ddd5;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+        <!-- Bolha Antes -->
+        <div id="lote-cfg-prev-antes" style="display:none;">
+          <img id="lote-cfg-prev-antes-el" src=""
+            style="max-width:60%;max-height:120px;border-radius:7px;object-fit:cover;display:block;">
+          <div style="background:#fff;border-radius:0 8px 8px 8px;padding:5px 10px;
+                      max-width:60%;font-size:12px;color:var(--text-soft);margin-top:2px;
+                      box-shadow:0 1px 2px rgba(0,0,0,.08);">📷 Antes</div>
+        </div>
+        <!-- Bolha Depois + msg -->
+        <div id="lote-cfg-prev-depois-wrap">
+          <div id="lote-cfg-prev-depois" style="display:none;margin-bottom:4px;">
+            <img id="lote-cfg-prev-depois-el" src=""
+              style="max-width:72%;max-height:140px;border-radius:7px;object-fit:cover;display:block;">
+          </div>
+          <div style="background:#fff;border-radius:8px 8px 8px 0;padding:9px 12px;
+                      max-width:88%;white-space:pre-wrap;font-size:13px;line-height:1.5;
+                      box-shadow:0 1px 2px rgba(0,0,0,.08);" id="lote-cfg-prev-bubble">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ações -->
+    <div style="display:flex;gap:8px;padding:14px 22px 20px;">
+      <button id="btn-cfg-cancelar" class="btn btn-ghost" style="flex:1;">Cancelar</button>
+      <button id="btn-cfg-salvar"   class="btn btn-primary" style="flex:2;">💾 Salvar configuração</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ─── Modal: Prévia do Lote ───────────────────────────────────────── -->
+<div class="overlay" id="ov-lote-preview" style="display:none;">
+  <div class="modal" style="max-width:520px;width:95%;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:0;">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:18px 20px 12px;">
+      <h3 style="margin:0;font-size:16px;">🔍 Prévia do disparo</h3>
+      <button id="lote-preview-close" class="btn btn-ghost" style="font-size:13px;">✕</button>
+    </div>
+
+    <!-- Estatísticas -->
+    <div style="padding:0 20px 12px;display:flex;gap:16px;flex-wrap:wrap;">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 16px;flex:1;min-width:100px;">
+        <div style="font-size:22px;font-weight:700;" id="prev-total">—</div>
+        <div style="font-size:11.5px;color:var(--text-soft);">pendentes</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 16px;flex:1;min-width:100px;">
+        <div style="font-size:22px;font-weight:700;" id="prev-tem-img">—</div>
+        <div style="font-size:11.5px;color:var(--text-soft);">com imagem</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 16px;flex:1;min-width:100px;">
+        <div style="font-size:14px;font-weight:600;color:var(--text-soft);" id="prev-lote-name">—</div>
+        <div style="font-size:11.5px;color:var(--text-soft);">lote</div>
+      </div>
+    </div>
+
+    <!-- Simulação do WhatsApp -->
+    <div style="padding:0 20px 14px;">
+      <div style="font-size:12px;font-weight:600;color:var(--text-soft);margin-bottom:8px;">COMO SERÁ ENVIADO:</div>
+      <div style="background:#e5ddd5;border-radius:12px;padding:14px;min-height:80px;">
+        <!-- Imagem preview (se houver) -->
+        <div id="prev-img-wrap" style="display:none;margin-bottom:8px;">
+          <img id="prev-img" src="" alt="imagem do lote"
+            style="max-width:100%;border-radius:8px;max-height:220px;object-fit:cover;">
+        </div>
+        <!-- Balão da mensagem -->
+        <div style="background:#fff;border-radius:10px 10px 10px 0;padding:10px 12px;
+                    box-shadow:0 1px 2px rgba(0,0,0,.1);max-width:85%;white-space:pre-wrap;
+                    font-size:13.5px;line-height:1.5;" id="prev-msg-bubble">…</div>
+      </div>
+    </div>
+
+    <!-- Primeiros destinatários -->
+    <div style="padding:0 20px 14px;">
+      <div style="font-size:12px;font-weight:600;color:var(--text-soft);margin-bottom:8px;">PRIMEIROS DESTINATÁRIOS:</div>
+      <div id="prev-samples" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+
+    <!-- Aviso delay -->
+    <div style="margin:0 20px 16px;padding:10px 14px;background:var(--surface);
+                border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--text-soft);">
+      ⏱️ Delay randômico de <strong>1–5 min</strong> entre cada envio para não ser bloqueado.
+    </div>
+
+    <!-- Ações -->
+    <div style="display:flex;gap:8px;padding:12px 20px 20px;border-top:1px solid var(--border);">
+      <button id="btn-preview-cancelar" class="btn btn-ghost" style="flex:1;">Cancelar</button>
+      <button id="btn-preview-enviar"   class="btn btn-primary" style="flex:2;">🚀 Confirmar e enviar</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ─── Modal: conversa completa do cliente ────────────────────────── -->
+<div class="overlay" id="ov-conv">
+  <div class="modal modal-conv">
+    <div class="conv-header">
+      <div>
+        <h3 id="conv-name">—</h3>
+        <p id="conv-phone-disp">—</p>
+      </div>
+      <div class="conv-header-btns">
+        <button class="btn btn-ghost" id="conv-pause-btn" style="font-size:12px;">⏸ Pausar bot</button>
+        <button class="btn btn-ghost" id="conv-close" style="font-size:12px;">✕ Fechar</button>
+      </div>
+    </div>
+    <div class="conv-body">
+      <div class="conv-feed" id="conv-feed">
+        <div class="feed-empty">Carregando conversa…</div>
+      </div>
+      <div class="conv-sidebar" id="conv-sidebar">
+        <div class="conv-sidebar-title">Pedidos do cliente</div>
+        <div id="conv-cards-list"><div class="feed-empty" style="padding:20px 0;">Carregando…</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Modal: upload ───────────────────────────────────────────────── -->
+<div class="overlay" id="ov-upload">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Enviar imagem gerada</h3>
+      <p id="up-target">—</p>
+    </div>
+    <div class="modal-body">
+      <div class="dropzone" id="dropzone">
+        <div class="dz-icon">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <div class="dz-title">Arraste a imagem aqui</div>
+        <div class="dz-sub">ou clique para escolher · JPG, PNG, WEBP · até 15 MB</div>
+        <input type="file" id="file-input" accept="image/*">
+      </div>
+      <div class="preview" id="preview">
+        <div class="preview-frame"><img id="preview-img" alt=""></div>
+        <div class="preview-meta">
+          <span class="name" id="preview-name">—</span>
+          <span id="preview-size"></span>
+          <button type="button" id="preview-clear">Trocar</button>
+        </div>
+      </div>
+      <div class="modal-note">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span>A imagem é salva no card e enviada ao cliente pelo WhatsApp automaticamente.</span>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="up-cancel">Cancelar</button>
+      <button class="btn btn-primary" id="up-confirm" disabled>Enviar imagem</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Modal: ajuste ───────────────────────────────────────────────── -->
+<div class="overlay" id="ov-ajuste">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Registrar ajuste</h3>
+      <p id="aj-target">—</p>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Feedback do cliente</label>
+        <textarea id="aj-feedback" placeholder="Ex.: aumentar o contraste e deixar o fundo mais claro"></textarea>
+      </div>
+      <div class="field">
+        <label>Novo prompt (inglês)</label>
+        <textarea id="aj-prompt" class="mono" placeholder="Prompt revisado para gerar a nova versão"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="aj-cancel">Cancelar</button>
+      <button class="btn btn-primary" id="aj-confirm">Salvar ajuste</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+"use strict";
+
+/* ─── Utils ─────────────────────────────────────────────────────────── */
+const $ = id => document.getElementById(id);
+
+/* ─── Theme toggle ──────────────────────────────────────────────────── */
+function toggleTheme() {
+  const html = document.documentElement;
+  const cur  = html.getAttribute("data-theme") || "light";
+  const next = cur === "dark" ? "light" : "dark";
+  html.setAttribute("data-theme", next);
+  try { localStorage.setItem("imagenai-theme", next); } catch (e) {}
+}
+document.addEventListener("DOMContentLoaded", () => {
+  const btn = document.getElementById("theme-toggle");
+  if (btn) btn.addEventListener("click", toggleTheme);
+});
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function fmtPhone(p) {
+  const d = String(p || "").replace(/\D/g, "");
+  if (d.length === 13) return `+${d.slice(0,2)} (${d.slice(2,4)}) ${d.slice(4,9)}-${d.slice(9)}`;
+  if (d.length === 12) return `+${d.slice(0,2)} (${d.slice(2,4)}) ${d.slice(4,8)}-${d.slice(8)}`;
+  if (d.length === 11) return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+  if (d.length === 10) return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+  return p || "—";
+}
+
+function fmtTime(s) {
+  if (!s) return "";
+  const d = new Date(String(s).replace(" ", "T") + "Z");
+  if (isNaN(d.getTime())) return "";
+  return d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
+
+function fmtSize(bytes) {
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1048576) return (bytes / 1024).toFixed(0) + " KB";
+  return (bytes / 1048576).toFixed(1) + " MB";
+}
+
+function toast(msg, kind) {
+  const el = document.createElement("div");
+  el.className = "toast" + (kind ? " " + kind : "");
+  el.textContent = msg;
+  $("toasts").appendChild(el);
+  setTimeout(() => {
+    el.classList.add("fade");
+    setTimeout(() => el.remove(), 300);
+  }, 2600);
+}
+
+/* ─── Connection state ──────────────────────────────────────────────── */
+function setConnection(online) {
+  $("d-conn").className = "dot live " + (online ? "on" : "off");
+  $("t-conn").textContent = online ? "Conectado" : "Reconectando…";
+}
+
+/* ─── Stats ─────────────────────────────────────────────────────────── */
+let _prevPronto = 0;
+
+async function loadStats() {
+  const r = await fetch("/api/stats");
+  const s = await r.json();
+  $("s-clientes").textContent = s.total_clientes || 0;
+  $("s-msgs").textContent = s.total_mensagens || 0;
+  $("s-cards").textContent = (s.pronto || 0) + (s.ajuste || 0);
+  $("s-hoje").textContent  = "R$ " + (s.faturamento_hoje || 0);
+  $("s-total").textContent = "R$ " + (s.faturamento_total || 0);
+  $("s-conv").textContent  = (s.taxa_conversao || 0) + "%";
+
+  // Notificação browser quando chega novo card em "Pronto para gerar"
+  const novoPronto = s.pronto || 0;
+  if (novoPronto > _prevPronto && _prevPronto > 0) {
+    notifyNewCard(novoPronto - _prevPronto);
+  }
+  _prevPronto = novoPronto;
+}
+
+function notifyNewCard(qty) {
+  // Pisca o título da aba
+  let blink = 0;
+  const orig = document.title;
+  const interval = setInterval(() => {
+    document.title = blink++ % 2 === 0 ? `🔔 ${qty} novo(s) card(s)!` : orig;
+    if (blink > 10) { clearInterval(interval); document.title = orig; }
+  }, 800);
+
+  // Notificação do sistema operacional (se permitido)
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification("ImagenAI", {
+      body: `${qty} novo(s) pedido(s) prontos para gerar!`,
+      icon: "/favicon.ico",
+    });
+  }
+  toast(`🔔 ${qty} novo(s) card(s) em "Pronto para gerar"`, "ok");
+}
+
+// Pede permissão de notificação ao carregar
+if ("Notification" in window && Notification.permission === "default") {
+  Notification.requestPermission();
+}
+
+/* ─── Health (Z-API) ────────────────────────────────────────────────── */
+async function loadHealth() {
+  try {
+    const r = await fetch("/health");
+    const h = await r.json();
+    if (h.zapi_configured) {
+      $("d-zapi").className = "dot on";
+      $("t-zapi").textContent = "Z-API conectado";
+    } else {
+      $("d-zapi").className = "dot warn";
+      $("t-zapi").textContent = "Z-API pendente";
+    }
+  } catch (e) {
+    $("d-zapi").className = "dot off";
+    $("t-zapi").textContent = "Z-API offline";
+  }
+}
+
+/* ─── Board ─────────────────────────────────────────────────────────── */
+let boardSnapshot = "";
+let _allCards = [];   // cópia flat de todos os cards — atualizada a cada loadBoard()
+
+const ICON_EMPTY = `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>`;
+
+const STATUS_LABELS = {
+  pronto:               "Pronto p/ gerar",
+  ajuste:               "Em ajuste",
+  aguardando_pagamento: "Aguard. pag.",
+  entregue:             "Entregue",
+  fechado:              "Finalizado",
+};
+
+/* ── Coluna de Prospecção ────────────────────────────────────────────── */
+const _PROSPECT_STATUS_LABEL = {
+  pendente:    "Pendente",
+  enviado:     "Enviado",
+  em_conversa: "Em conversa",
+};
+
+function prospectKCardHTML(p) {
+  const nome    = esc(p.nome    || "—");
+  const negocio = esc(p.negocio || "—");
+  const phone   = p.phone;
+  const status  = p.status || "pendente";
+  const tries   = p.tentativas || 0;
+
+  const statusLabel = _PROSPECT_STATUS_LABEL[status] || status;
+  const badgeCls    = `badge badge-pk-${status}`;
+
+  let actions = "";
+  if (status === "pendente" || status === "enviado") {
+    actions = `
+      <div class="card-actions" style="margin-top:10px;">
+        <button class="btn btn-primary" data-pact="disparar" data-pid="${p.id}" data-pnome="${nome}"
+                style="flex:1;">🚀 ${status === "pendente" ? "Disparar" : "Reenviar"}</button>
+        <button class="btn btn-ghost btn-icon" data-pact="delete" data-pid="${p.id}" data-pnome="${nome}"
+                title="Remover prospecto">🗑</button>
+      </div>`;
+  } else if (status === "em_conversa") {
+    actions = `
+      <div class="card-actions" style="margin-top:10px;">
+        <button class="btn btn-soft" data-act-conv="${esc(phone)}" style="flex:1;">💬 Ver conversa</button>
+        <button class="btn btn-ghost btn-icon" data-pact="delete" data-pid="${p.id}" data-pnome="${nome}"
+                title="Remover prospecto">🗑</button>
+      </div>`;
+  }
+
+  return `<div class="prospect-kcard">
+    <div class="pk-head">
+      <div>
+        <div class="pk-name">${nome}</div>
+        <div class="pk-phone">${fmtPhone(phone)}</div>
+        <div class="pk-biz">${negocio}</div>
+      </div>
+      <span class="badge ${badgeCls}">${statusLabel}</span>
+    </div>
+    ${tries > 0 ? `<div class="pk-meta"><span class="pk-tries">📨 ${tries}× enviado</span></div>` : ""}
+    ${actions}
+  </div>`;
+}
+
+function renderProspectColumn(prospects) {
+  const body = $("col-prospeccao");
+  if (!body) return;
+
+  // Mostra apenas ativos (pendente, enviado, em_conversa)
+  const active = prospects.filter(p =>
+    p.status === "pendente" || p.status === "enviado" || p.status === "em_conversa"
+  );
+  $("c-prospeccao").textContent = active.length;
+
+  if (!active.length) {
+    body.innerHTML = `<div class="col-empty">${ICON_EMPTY}<div>Sem prospectos ativos</div></div>`;
+    return;
+  }
+
+  // Ordena: pendente → enviado → em_conversa
+  const order = ["pendente", "enviado", "em_conversa"];
+  const sorted = [...active].sort((a, b) =>
+    order.indexOf(a.status) - order.indexOf(b.status)
+  );
+  body.innerHTML = sorted.map(prospectKCardHTML).join("");
+}
+
+/* ── Child card (igual ao cardHTML anterior, sem cabeçalho de cliente) ── */
+function childCardHTML(card, status) {
+  const prompt = esc(card.prompt || "—");
+  const ref   = card.imagem_referencia_url;
+  const final = card.imagem_final_url;
+
+  let refHTML = "";
+  if (ref && /^https?:\/\//.test(ref)) {
+    refHTML = `<div class="card-ref"><img src="${esc(ref)}" alt="ref"
+      onerror="this.parentNode.style.display='none'"><span>Imagem de referência</span></div>`;
+  }
+
+  let media = `<div class="card-prompt">${prompt}</div>` + refHTML;
+  let actions = "";
+
+  if (status === "pronto" || status === "ajuste") {
+    const dlBtn = ref
+      ? `<a class="btn btn-soft" href="${ref}" download target="_blank">⬇ Ref.</a>`
+      : "";
+    actions = `
+      <div class="card-actions">
+        <button class="btn btn-soft" data-act="copy" data-id="${card.id}">Copiar prompt</button>
+        ${dlBtn}
+        <button class="btn btn-primary" data-act="upload" data-id="${card.id}"
+                data-name="${esc(card.cliente_nome || "Cliente")}">Enviar imagem</button>
+      </div>`;
+  } else if (status === "aguardando_pagamento") {
+    const valor = card.valor > 0 ? `R$ ${card.valor}` : "—";
+    const dlImg = final ? `<a class="btn btn-soft" href="${esc(final)}" download target="_blank">⬇ Imagem</a>` : "";
+    if (final) {
+      media = `<a class="card-final" href="${esc(final)}" target="_blank" rel="noopener">
+          <img src="${esc(final)}" alt="imagem final"
+               onerror="this.closest('.card-final').remove()"></a>
+        <div class="card-prompt">${prompt}</div>`;
+    }
+    actions = `
+      <div class="card-actions">
+        ${dlImg}
+        <button class="btn btn-confirm-pix" data-act="confirmar_pix" data-id="${card.id}"
+                data-valor="${esc(valor)}" data-name="${esc(card.cliente_nome || "Cliente")}">
+          ✅ Pix recebido — Confirmar (${valor})
+        </button>
+      </div>`;
+  } else if (status === "entregue") {
+    const dlRef   = ref   ? `<a class="btn btn-soft"  href="${ref}"         download target="_blank">⬇ Ref.</a>`        : "";
+    const dlFinal = final ? `<a class="btn btn-primary" href="${esc(final)}" download target="_blank">⬇ Imagem final</a>` : "";
+    if (final) {
+      media = `<a class="card-final" href="${esc(final)}" target="_blank" rel="noopener">
+          <img src="${esc(final)}" alt="imagem final"
+               onerror="this.closest('.card-final').remove()"></a>
+        <div class="card-prompt">${prompt}</div>`;
+    }
+    actions = `
+      <div class="card-actions">
+        <button class="btn btn-soft" data-act="copy" data-id="${card.id}">Copiar prompt</button>
+        ${dlRef}
+        ${dlFinal}
+        <button class="btn btn-ghost" data-act="ajuste" data-id="${card.id}"
+                data-name="${esc(card.cliente_nome || "Cliente")}">Pedir ajuste</button>
+      </div>`;
+  } else if (status === "fechado") {
+    if (final) {
+      media = `<a class="card-final" href="${esc(final)}" target="_blank" rel="noopener">
+          <img src="${esc(final)}" alt="imagem final"
+               onerror="this.closest('.card-final').remove()"></a>
+        <div class="card-prompt">${prompt}</div>`;
+    }
+    const dlFinal = final ? `<a class="btn btn-soft" href="${esc(final)}" download target="_blank">⬇ Imagem final</a>` : "";
+    actions = `<div class="card-actions">${dlFinal}</div>`;
+  }
+
+  return `<div class="card" data-prompt="${esc(card.prompt || "")}">
+      <div class="card-top">
+        <div>
+          <div class="card-meta">#${card.id}${card.valor > 0 ? ` · R$ ${card.valor}` : " · Grátis"}</div>
+        </div>
+      </div>
+      ${media}
+      ${actions}
+    </div>`;
+}
+
+/* ── Parent card: wrapper de todos os cards de um cliente na coluna ── */
+function parentCardHTML(phone, columnCards, status) {
+  const nome = esc(columnCards[0]?.cliente_nome || "Cliente");
+
+  // Pills: outros status que este cliente tem em outras colunas
+  const otherByStatus = {};
+  _allCards.forEach(c => {
+    if (c.phone === phone && c.status !== status)
+      otherByStatus[c.status] = (otherByStatus[c.status] || 0) + 1;
+  });
+  const pills = Object.entries(otherByStatus)
+    .map(([s, n]) => `<span class="status-pill sp-${s}">${n > 1 ? n + "× " : ""}${STATUS_LABELS[s] || s}</span>`)
+    .join(" ");
+
+  const meta = pills
+    ? `<div class="parent-meta">${pills}</div>`
+    : "";
+
+  const children = columnCards.map(c => childCardHTML(c, status)).join("");
+  const cardIds  = columnCards.map(c => c.id).join(",");
+
+  return `<div class="parent-card" data-phone="${esc(phone)}"
+       data-card-ids="${cardIds}" data-status="${esc(status)}"
+       draggable="true" title="Arraste para mover de coluna">
+    <div class="parent-head">
+      <div class="parent-info">
+        <span class="parent-name">${nome}</span>
+        <span class="parent-phone">${fmtPhone(phone)}</span>
+        <span class="parent-conv-hint">💬 ver conversa</span>
+      </div>
+      ${meta}
+    </div>
+    <div class="child-cards">${children}</div>
+  </div>`;
+}
+
+function renderColumn(status, cards) {
+  const body = $("col-" + status);
+  if (!body) return;
+  $("c-" + status).textContent = cards.length;
+
+  if (!cards.length) {
+    body.innerHTML = `<div class="col-empty">${ICON_EMPTY}<div>Nenhum card</div></div>`;
+    return;
+  }
+
+  // Agrupa por telefone preservando a ordem de chegada
+  const phoneOrder = [];
+  const byPhone = {};
+  cards.forEach(c => {
+    if (!byPhone[c.phone]) { byPhone[c.phone] = []; phoneOrder.push(c.phone); }
+    byPhone[c.phone].push(c);
+  });
+
+  body.innerHTML = phoneOrder
+    .map(p => parentCardHTML(p, byPhone[p], status))
+    .join("");
+}
+
+/* ─── Pós-Vendas column ─────────────────────────────────────────────── */
+const _PV_STATUS_LABELS = {
+  interesse:     "Interesse",
+  em_negociacao: "Em negociação",
+  fechado:       "Fechado ✅",
+  perdido:       "Perdido",
+};
+
+function pvCardHTML(pv) {
+  const nome  = esc(pv.nome  || "Cliente");
+  const phone = pv.phone;
+  const msg   = esc(pv.interesse_msg || "");
+  const st    = pv.status || "interesse";
+  const dt    = fmtDateTime(pv.created_at || "");
+
+  const statusOptions = ["interesse","em_negociacao","fechado","perdido"]
+    .map(s => `<option value="${s}"${s===st?" selected":""}>${_PV_STATUS_LABELS[s]}</option>`)
+    .join("");
+
+  return `<div class="pv-card" data-pv-phone="${esc(phone)}">
+    <div class="pv-head">
+      <div>
+        <div class="pv-name">${nome}</div>
+        <div class="pv-phone">${fmtPhone(phone)}</div>
+      </div>
+      <span class="pv-badge pv-badge-${st}">${_PV_STATUS_LABELS[st] || st}</span>
+    </div>
+    <div class="pv-paused-note" style="color:#3b82f6;">🤖 Bot ativo — entre pelo seu número para assumir</div>
+    ${msg ? `<div class="pv-msg">"${msg}"</div>` : ""}
+    <div class="card-actions" style="flex-wrap:wrap;gap:6px;">
+      <button class="btn btn-soft" data-act-conv="${esc(phone)}" style="flex:1;font-size:11.5px;">💬 Ver conversa</button>
+      <select class="pv-status-select" data-pv-status="${esc(phone)}" title="Atualizar status">${statusOptions}</select>
+      <button class="btn btn-ghost btn-icon" data-pv-del="${esc(phone)}" title="Remover lead" style="color:var(--ajuste);">🗑</button>
+    </div>
+    <div class="pv-date">Interesse em ${dt}</div>
+  </div>`;
+}
+
+function renderConversandoColumn(list) {
+  const body = $("col-conversando");
+  if (!body) return;
+  $("c-conversando").textContent = list.length;
+
+  if (!list.length) {
+    body.innerHTML = `<div class="col-empty">${ICON_EMPTY}<div>Nenhuma conversa ativa</div></div>`;
+    return;
+  }
+
+  const _STATE_LABEL = { INICIANDO: "Iniciando", BRIEFING: "Briefing", ORCAMENTO: "Orçamento" };
+
+  body.innerHTML = list.map(item => {
+    const phone   = item.phone || "";
+    const nome    = item.nome  || fmtPhone(phone);
+    const state   = item.state || "INICIANDO";
+    const lastMsg = (item.last_message || "").substring(0, 80);
+    const isBot   = item.last_role === "agente";
+    const stateLabel = _STATE_LABEL[state] || state;
+    const dt = item.updated_at ? new Date(item.updated_at).toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" }) : "";
+
+    return `<div class="card" style="cursor:pointer;" data-conv-phone="${esc(phone)}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <strong style="font-size:13px;">${esc(nome)}</strong>
+        <span style="font-size:10px;color:var(--text-muted);">${dt}</span>
+      </div>
+      <div style="font-size:10.5px;color:#3b82f6;margin-top:2px;">${stateLabel}</div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;font-style:italic;">
+        ${isBot ? "🤖 " : "👤 "}${esc(lastMsg)}${lastMsg.length >= 80 ? "…" : ""}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderPosVendasColumn(pvList) {
+  const body = $("col-pos_vendas");
+  if (!body) return;
+  $("c-pos_vendas").textContent = pvList.length;
+
+  if (!pvList.length) {
+    body.innerHTML = `<div class="col-empty">${ICON_EMPTY}<div>Nenhum lead ainda</div></div>`;
+    return;
+  }
+  // Sort: interesse → em_negociacao → fechado → perdido
+  const order = ["interesse","em_negociacao","fechado","perdido"];
+  const sorted = [...pvList].sort((a,b) => order.indexOf(a.status) - order.indexOf(b.status));
+  body.innerHTML = sorted.map(pvCardHTML).join("");
+}
+
+// Delegação de cliques na coluna pos_vendas
+$("tab-board").addEventListener("click", async e => {
+  // Status select change (delegado no TAB-BOARD)
+  const sel = e.target.closest("[data-pv-status]");
+  if (sel) {
+    const phone  = sel.dataset.pvStatus;
+    const status = sel.value;
+    try {
+      const r = await fetch(`/api/pos_vendas/${phone}/status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      if (!r.ok) throw new Error();
+      boardSnapshot = ""; await loadBoard();
+      toast(`Status atualizado: ${_PV_STATUS_LABELS[status]}`, "ok");
+    } catch { toast("Erro ao atualizar status", "err"); }
+    return;
+  }
+  // Delete lead
+  const delBtn = e.target.closest("[data-pv-del]");
+  if (delBtn) {
+    const phone = delBtn.dataset.pvDel;
+    if (!confirm(`Remover este lead de pós-vendas? (${fmtPhone(phone)})`)) return;
+    try {
+      await fetch(`/api/pos_vendas/${phone}`, { method: "DELETE" });
+      boardSnapshot = ""; await loadBoard();
+      toast("Lead removido", "ok");
+    } catch { toast("Erro ao remover lead", "err"); }
+    return;
+  }
+}, true); // capture=true para pegar antes do outro listener no tab-board
+
+// ─── Drag-and-drop manual de cards no kanban ────────────────────────────────
+const _DROP_OK = ["pronto", "ajuste", "entregue", "aguardando_pagamento", "fechado"];
+let _dragData = null;
+
+$("tab-board").addEventListener("dragstart", e => {
+  const pc = e.target.closest(".parent-card");
+  if (!pc) return;
+  _dragData = {
+    ids:  (pc.dataset.cardIds || "").split(",").filter(Boolean),
+    from: pc.dataset.status,
+  };
+  pc.classList.add("dragging");
+  try { e.dataTransfer.effectAllowed = "move"; } catch {}
+});
+
+$("tab-board").addEventListener("dragend", e => {
+  const pc = e.target.closest(".parent-card");
+  if (pc) pc.classList.remove("dragging");
+  document.querySelectorAll(".col.drop-target").forEach(c => c.classList.remove("drop-target"));
+  _dragData = null;
+});
+
+$("tab-board").addEventListener("dragover", e => {
+  if (!_dragData) return;
+  const col = e.target.closest(".col");
+  if (!col || !_DROP_OK.includes(col.dataset.status)) return;
+  e.preventDefault();                       // permite o drop
+  try { e.dataTransfer.dropEffect = "move"; } catch {}
+  col.classList.add("drop-target");
+});
+
+$("tab-board").addEventListener("dragleave", e => {
+  const col = e.target.closest(".col");
+  if (col && !col.contains(e.relatedTarget)) col.classList.remove("drop-target");
+});
+
+$("tab-board").addEventListener("drop", async e => {
+  if (!_dragData) return;
+  const col = e.target.closest(".col");
+  document.querySelectorAll(".col.drop-target").forEach(c => c.classList.remove("drop-target"));
+  if (!col || !_DROP_OK.includes(col.dataset.status)) { _dragData = null; return; }
+  e.preventDefault();
+
+  const target = col.dataset.status;
+  const { ids, from } = _dragData;
+  _dragData = null;
+  if (!ids.length || target === from) return;
+
+  let ok = 0;
+  for (const id of ids) {
+    try {
+      const r = await fetch(`/api/cards/${id}/move`, {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({ status: target }),
+      });
+      if (r.ok) ok++;
+    } catch {}
+  }
+  boardSnapshot = ""; await loadBoard();
+  if (ok) toast(`${ok} card(s) movido(s) — o bot vai continuar a partir desta etapa`, "ok");
+  else    toast("Erro ao mover card", "err");
+});
+
+async function loadBoard() {
+  const [boardResp, prospResp] = await Promise.all([
+    fetch("/api/board"),
+    fetch("/api/prospects"),
+  ]);
+  const board     = await boardResp.json();
+  const prospects = await prospResp.json();
+
+  // pos_vendas vem dentro do board agora
+  const pvList = board.pos_vendas || [];
+
+  const snap = JSON.stringify({ ...board, pv: pvList }) +
+               prospects.map(p => p.id + p.status + (p.tentativas || 0)).join();
+  if (snap === boardSnapshot) return;
+  boardSnapshot = snap;
+
+  // _allCards: apenas cards de pedido (não pos_vendas)
+  _allCards = ["pronto","ajuste","aguardando_pagamento","entregue","fechado"]
+    .flatMap(s => board[s] || []);
+
+  renderProspectColumn(prospects);
+  renderConversandoColumn(board.conversando || []);
+  renderColumn("pronto",               board.pronto || []);
+  renderColumn("ajuste",               board.ajuste || []);
+  renderColumn("entregue",             board.entregue || []);
+  renderColumn("aguardando_pagamento", board.aguardando_pagamento || []);
+  renderColumn("fechado",              board.fechado || []);
+  renderPosVendasColumn(pvList);
+}
+
+/* ── Board click delegation ── */
+$("tab-board").addEventListener("click", onBoardClick);
+function onBoardClick(e) {
+  // Conversando: clique no card abre conversa
+  const convCard = e.target.closest("[data-conv-phone]");
+  if (convCard) { openConversation(convCard.dataset.convPhone); return; }
+
+  // Prospectos: ver conversa (em_conversa)
+  const convBtn = e.target.closest("[data-act-conv]");
+  if (convBtn) { openConversation(convBtn.dataset.actConv); return; }
+
+  // Prospectos: disparar / deletar
+  const pBtn = e.target.closest("[data-pact]");
+  if (pBtn) {
+    if (pBtn.dataset.pact === "disparar") disparar(pBtn.dataset.pid, pBtn.dataset.pnome);
+    else if (pBtn.dataset.pact === "delete") deleteProspect(pBtn.dataset.pid, pBtn.dataset.pnome);
+    return;
+  }
+
+  // Cabeçalho do card pai → abre modal de conversa
+  if (!e.target.closest("button") && !e.target.closest("a")) {
+    const head = e.target.closest(".parent-head");
+    if (head) { openConversation(head.closest(".parent-card").dataset.phone); return; }
+  }
+
+  // Ações dos cards filhos
+  const btn = e.target.closest("button[data-act]");
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const act = btn.dataset.act;
+  if      (act === "copy")          copyPrompt(btn.closest(".card").dataset.prompt, btn);
+  else if (act === "upload")        openUpload(id, btn.dataset.name);
+  else if (act === "ajuste")        openAjuste(id, btn.dataset.name);
+  else if (act === "confirmar_pix") confirmarPagamento(id, btn.dataset.name, btn.dataset.valor);
+}
+
+/* ─── Modal: conversa completa do cliente ────────────────────────────── */
+let _convPhone = null;
+
+const STATUS_SHORT = {
+  pronto:               "Pronto",
+  ajuste:               "Ajuste",
+  aguardando_pagamento: "Aguard. pag.",
+  entregue:             "Entregue",
+  fechado:              "Finalizado",
+};
+
+async function openConversation(phone) {
+  _convPhone = phone;
+  const clientCards = _allCards.filter(c => c.phone === phone);
+  const nome = clientCards[0]?.cliente_nome || "Cliente";
+
+  $("conv-name").textContent = nome;
+  $("conv-phone-disp").textContent = fmtPhone(phone);
+  $("conv-feed").innerHTML = `<div class="feed-empty">Carregando…</div>`;
+  $("conv-cards-list").innerHTML = `<div class="feed-empty" style="padding:12px 0;">Carregando…</div>`;
+  $("ov-conv").classList.add("open");
+  _updateConvPauseBtn();
+
+  // Render sidebar de cards imediatamente (dados já disponíveis)
+  _renderConvCards(clientCards);
+
+  // Fetch histórico completo da conversa
+  try {
+    const r = await fetch(`/api/conversations/${phone}?limit=150`);
+    if (!r.ok) throw new Error();
+    _renderConvFeed(await r.json());
+  } catch {
+    $("conv-feed").innerHTML = `<div class="feed-empty">Erro ao carregar histórico.</div>`;
+  }
+}
+
+function closeConversation() {
+  $("ov-conv").classList.remove("open");
+  _convPhone = null;
+}
+
+function _updateConvPauseBtn() {
+  const btn = $("conv-pause-btn");
+  if (!btn) return;
+  const paused = _convPhone && _pausedPhones.has(_convPhone);
+  btn.textContent = paused ? "▶ Retomar bot" : "⏸ Pausar bot";
+  btn.style.color        = paused ? "#b45309" : "";
+  btn.style.borderColor  = paused ? "#f59e0b" : "";
+  btn.style.background   = paused ? "#fef9c3" : "";
+}
+
+function _renderConvFeed(history) {
+  const feed = $("conv-feed");
+  if (!history.length) {
+    feed.innerHTML = `<div class="feed-empty">Nenhuma mensagem ainda.</div>`;
+    return;
+  }
+  feed.innerHTML = history.map(m => {
+    const isOp  = m.role === "operador";
+    const isErr = (m.role || "").indexOf("error") >= 0;
+    const cls   = m.role === "cliente" ? "in" : isErr ? "out err" : "out";
+    const opLabel = isOp ? ` <span style="font-size:9.5px;opacity:.55;">· operador</span>` : "";
+    return `<div class="msg ${cls}">
+        <div class="bubble">${esc(m.message)}${opLabel}</div>
+        <div class="msg-time">${fmtDateTime(m.created_at || "")}</div>
+      </div>`;
+  }).join("");
+  feed.scrollTop = feed.scrollHeight;
+}
+
+const _UPLOADABLE = new Set(["pronto", "ajuste"]);
+
+function _renderConvCards(cards) {
+  const list = $("conv-cards-list");
+  if (!cards.length) {
+    list.innerHTML = `<div style="font-size:12px;color:var(--text-mut);padding:8px 0;">Nenhum pedido ainda.</div>`;
+    return;
+  }
+  list.innerHTML = [...cards]
+    .sort((a, b) => b.id - a.id)
+    .map(c => {
+      const uploadable = _UPLOADABLE.has(c.status);
+      const hint = uploadable
+        ? `<div class="cci-upload-hint">📎 Clique para enviar imagem</div>`
+        : "";
+      return `
+        <div class="cci${uploadable ? " cci-uploadable" : ""}"
+             data-card-id="${c.id}"
+             data-card-status="${esc(c.status)}"
+             data-card-name="${esc(c.cliente_nome || "Cliente")}">
+          <div class="cci-head">
+            <span class="cci-id">#${c.id}</span>
+            <span class="status-pill sp-${c.status}">${STATUS_SHORT[c.status] || c.status}</span>
+            <span class="cci-val">${c.valor > 0 ? "R$ " + c.valor : "Grátis"}</span>
+          </div>
+          <div class="cci-prompt">${esc(c.prompt || "—")}</div>
+          ${hint}
+        </div>`;
+    })
+    .join("");
+}
+
+// Clique num card da sidebar → abre upload modal daquele pedido
+$("conv-cards-list").addEventListener("click", e => {
+  const cci = e.target.closest(".cci-uploadable[data-card-id]");
+  if (!cci) return;
+  openUpload(cci.dataset.cardId, cci.dataset.cardName);
+});
+
+$("conv-close").addEventListener("click", closeConversation);
+$("ov-conv").addEventListener("click", e => { if (e.target.id === "ov-conv") closeConversation(); });
+$("conv-pause-btn").addEventListener("click", async () => {
+  if (!_convPhone) return;
+  if (_pausedPhones.has(_convPhone)) await resumeBot(_convPhone);
+  else await pauseBot(_convPhone);
+  _updateConvPauseBtn();
+});
+
+async function confirmarPagamento(id, name, valor) {
+  if (!confirm(`Confirmar pagamento de ${valor} do cliente ${name || "Cliente"} (Card #${id})?`)) return;
+  try {
+    const r = await fetch(`/api/cards/${id}/confirmar_pagamento`, { method: "POST" });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      throw new Error(err.detail || "Falha ao confirmar");
+    }
+    const data = await r.json();
+    boardSnapshot = "";
+    await loadBoard();
+    if (data.enviado_whatsapp) toast("Imagem final enviada ao cliente ✅", "ok");
+    else toast("Pagamento confirmado (Z-API não configurado)", "ok");
+  } catch (e) {
+    toast(e.message || "Erro ao confirmar pagamento", "err");
+  }
+}
+
+function copyPrompt(text, btn) {
+  navigator.clipboard.writeText(text || "").then(() => {
+    const old = btn.textContent;
+    btn.textContent = "Copiado";
+    setTimeout(() => { btn.textContent = old; }, 1400);
+  }).catch(() => toast("Não foi possível copiar", "err"));
+}
+
+/* ─── Feed ──────────────────────────────────────────────────────────── */
+let feedSnapshot = "";
+let _pausedPhones = new Set();     // phones com bot pausado
+let _draftMessages = {};           // phone → texto digitado (preserva ao re-render)
+
+function renderFeed(messages) {
+  const feed = $("feed");
+  if (!messages.length) {
+    feed.innerHTML = `<div class="feed-empty">Nenhuma conversa ainda.<br>As mensagens aparecem aqui em tempo real.</div>`;
+    $("feed-sub").textContent = "0 mensagens";
+    return;
+  }
+
+  // Salva drafts antes de re-renderizar
+  feed.querySelectorAll(".manual-send input[data-phone]").forEach(inp => {
+    if (inp.value.trim()) _draftMessages[inp.dataset.phone] = inp.value;
+    else delete _draftMessages[inp.dataset.phone];
+  });
+
+  // Agrupa mensagens pelo mesmo telefone (consecutivas)
+  const groups = [];
+  messages.forEach(m => {
+    const last = groups[groups.length - 1];
+    if (last && last.phone === m.phone) last.msgs.push(m);
+    else groups.push({ phone: m.phone, msgs: [m] });
+  });
+
+  const wasAtBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 60;
+
+  feed.innerHTML = groups.map(g => {
+    const state = g.msgs[g.msgs.length - 1].state || "";
+    const isPaused = _pausedPhones.has(g.phone);
+    const draft = _draftMessages[g.phone] || "";
+
+    const bubbles = g.msgs.map(m => {
+      const isOp = m.role === "operador";
+      const isErr = (m.role || "").indexOf("error") >= 0;
+      const cls = m.role === "cliente" ? "in" : isErr ? "out err" : "out";
+      const label = isOp ? `<span style="font-size:9.5px;opacity:.6;"> · operador</span>` : "";
+      return `<div class="msg ${cls}">
+          <div class="bubble">${esc(m.message)}${label}</div>
+          <div class="msg-time">${fmtTime(m.created_at)}</div>
+        </div>`;
+    }).join("");
+
+    const pauseBtn = isPaused
+      ? `<span class="paused-badge">⏸ Pausado</span>
+         <button class="btn-pause paused" data-phone="${esc(g.phone)}" data-act="resume" title="Retomar bot">▶ Retomar bot</button>`
+      : `<button class="btn-pause" data-phone="${esc(g.phone)}" data-act="pause" title="Pausar bot e assumir controle">⏸ Pausar</button>`;
+
+    const manualArea = isPaused ? `
+      <div class="manual-send">
+        <input type="text" placeholder="Sua mensagem…" data-phone="${esc(g.phone)}"
+               value="${esc(draft)}" autocomplete="off">
+        <button data-send="${esc(g.phone)}">Enviar ▶</button>
+      </div>` : "";
+
+    return `<div class="grp${isPaused ? " paused" : ""}" data-phone="${esc(g.phone)}">
+        <div class="grp-head">
+          <span class="grp-phone">${fmtPhone(g.phone)}</span>
+          ${state ? `<span class="grp-state">${esc(state)}</span>` : ""}
+          <span class="grp-line"></span>
+          ${pauseBtn}
+        </div>${bubbles}${manualArea}
+      </div>`;
+  }).join("");
+
+  $("feed-sub").textContent = messages.length + " mensagens";
+  if (wasAtBottom) feed.scrollTop = feed.scrollHeight;
+
+  // Re-foca input se havia draft
+  Object.keys(_draftMessages).forEach(phone => {
+    const inp = feed.querySelector(`.manual-send input[data-phone="${phone}"]`);
+    if (inp && document.activeElement !== inp) inp.focus();
+  });
+}
+
+async function loadPaused() {
+  try {
+    const r = await fetch("/api/bot/paused");
+    const list = await r.json();
+    _pausedPhones = new Set(list.map(p => p.phone));
+  } catch(e) { /* silencioso */ }
+}
+
+async function loadFeed() {
+  await loadPaused();
+  const r = await fetch("/api/conversations/recent?limit=40");
+  const messages = await r.json();
+  const snap = JSON.stringify(messages.map(m => m.id)) + [..._pausedPhones].join(",");
+  if (snap === feedSnapshot) return;
+  feedSnapshot = snap;
+  renderFeed(messages);
+}
+
+/* ─── Pause / Resume / Manual send ─────────────────────────────────── */
+async function pauseBot(phone) {
+  await fetch(`/api/bot/pause/${phone}`, { method: "POST" });
+  _pausedPhones.add(phone);
+  toast(`Bot pausado para ${fmtPhone(phone)}`, "ok");
+  feedSnapshot = "";
+  await loadFeed();
+}
+
+async function resumeBot(phone) {
+  await fetch(`/api/bot/resume/${phone}`, { method: "POST" });
+  _pausedPhones.delete(phone);
+  delete _draftMessages[phone];
+  toast(`Bot retomado para ${fmtPhone(phone)}`, "ok");
+  feedSnapshot = "";
+  await loadFeed();
+}
+
+async function sendManual(phone, text) {
+  if (!text.trim()) return;
+  const inp = $("feed").querySelector(`.manual-send input[data-phone="${phone}"]`);
+  const btn = $("feed").querySelector(`.manual-send button[data-send="${phone}"]`);
+  if (btn) { btn.disabled = true; btn.textContent = "Enviando…"; }
+  try {
+    const r = await fetch("/api/bot/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone, text }),
+    });
+    if (!r.ok) throw new Error("Falha ao enviar");
+    delete _draftMessages[phone];
+    feedSnapshot = "";
+    await loadFeed();
+  } catch(e) {
+    toast("Erro ao enviar mensagem", "err");
+    if (btn) { btn.disabled = false; btn.textContent = "Enviar ▶"; }
+  }
+}
+
+// Delegação de cliques no feed (pause/resume/send)
+$("feed").addEventListener("click", e => {
+  // Pause / resume buttons
+  const pauseBtn = e.target.closest(".btn-pause");
+  if (pauseBtn) {
+    const phone = pauseBtn.dataset.phone;
+    if (pauseBtn.dataset.act === "pause") pauseBot(phone);
+    else resumeBot(phone);
+    return;
+  }
+  // Send button
+  const sendBtn = e.target.closest("button[data-send]");
+  if (sendBtn) {
+    const phone = sendBtn.dataset.send;
+    const inp = sendBtn.closest(".manual-send").querySelector("input");
+    sendManual(phone, inp.value);
+  }
+});
+
+// Enter para enviar mensagem manual
+$("feed").addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  const inp = e.target.closest(".manual-send input[data-phone]");
+  if (!inp) return;
+  sendManual(inp.dataset.phone, inp.value);
+});
+
+/* ─── Upload modal ──────────────────────────────────────────────────── */
+let uploadCardId = null;
+let uploadFile = null;
+
+function openUpload(id, name) {
+  uploadCardId = id;
+  uploadFile = null;
+  $("up-target").textContent = `Card #${id} · ${name || "Cliente"}`;
+  $("preview").classList.remove("show");
+  $("dropzone").style.display = "";
+  $("file-input").value = "";
+  $("up-confirm").disabled = true;
+  $("up-confirm").textContent = "Enviar imagem";
+  $("ov-upload").classList.add("open");
+}
+
+function closeUpload() {
+  $("ov-upload").classList.remove("open");
+  uploadCardId = null;
+  uploadFile = null;
+}
+
+function setUploadFile(file) {
+  if (!file) return;
+  if (!file.type.startsWith("image/")) { toast("Selecione um arquivo de imagem", "err"); return; }
+  if (file.size > 15 * 1024 * 1024) { toast("Arquivo maior que 15 MB", "err"); return; }
+  uploadFile = file;
+  $("preview-img").src = URL.createObjectURL(file);
+  $("preview-name").textContent = file.name;
+  $("preview-size").textContent = "· " + fmtSize(file.size);
+  $("preview").classList.add("show");
+  $("dropzone").style.display = "none";
+  $("up-confirm").disabled = false;
+}
+
+async function submitUpload() {
+  if (!uploadFile || !uploadCardId) return;
+  const btn = $("up-confirm");
+  btn.disabled = true;
+  btn.textContent = "Enviando…";
+  try {
+    const fd = new FormData();
+    fd.append("file", uploadFile);
+    const r = await fetch(`/api/cards/${uploadCardId}/upload`, { method: "POST", body: fd });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      throw new Error(err.detail || "Falha no upload");
+    }
+    const data = await r.json();
+    closeUpload();
+    boardSnapshot = "";              // força re-render do board
+    await loadBoard();
+    if (data.enviado_whatsapp) toast("Imagem enviada ao cliente", "ok");
+    else toast("Imagem salva (Z-API não configurado)", "ok");
+  } catch (e) {
+    toast(e.message || "Erro no upload", "err");
+    btn.disabled = false;
+    btn.textContent = "Enviar imagem";
+  }
+}
+
+/* ─── Ajuste modal ──────────────────────────────────────────────────── */
+let ajusteCardId = null;
+
+function openAjuste(id, name) {
+  ajusteCardId = id;
+  $("aj-target").textContent = `Card #${id} · ${name || "Cliente"}`;
+  $("aj-feedback").value = "";
+  $("aj-prompt").value = "";
+  $("aj-confirm").disabled = false;
+  $("aj-confirm").textContent = "Salvar ajuste";
+  $("ov-ajuste").classList.add("open");
+}
+
+function closeAjuste() {
+  $("ov-ajuste").classList.remove("open");
+  ajusteCardId = null;
+}
+
+async function submitAjuste() {
+  const feedback = $("aj-feedback").value.trim();
+  const prompt = $("aj-prompt").value.trim();
+  if (!feedback || !prompt) { toast("Preencha feedback e prompt", "err"); return; }
+  const btn = $("aj-confirm");
+  btn.disabled = true;
+  btn.textContent = "Salvando…";
+  try {
+    const r = await fetch(`/api/cards/${ajusteCardId}/ajuste`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ feedback, novo_prompt: prompt }),
+    });
+    if (!r.ok) throw new Error("Falha ao salvar ajuste");
+    closeAjuste();
+    boardSnapshot = "";
+    await loadBoard();
+    toast("Ajuste registrado", "ok");
+  } catch (e) {
+    toast(e.message || "Erro ao salvar", "err");
+    btn.disabled = false;
+    btn.textContent = "Salvar ajuste";
+  }
+}
+
+/* ─── Tab switching ─────────────────────────────────────────────────── */
+let _activeTab = "board";
+
+const _TAB_PANELS = {
+  "board":      () => $("tab-board"),
+  "prospeccao": () => $("prospect-panel"),
+  "financeiro": () => $("tab-financeiro"),
+  "portfolio":  () => $("tab-portfolio"),
+  "config":     () => $("tab-config"),
+  "auditoria":  () => $("tab-auditoria"),
+  "abteste":    () => $("tab-abteste"),
+};
+const _TAB_LOADERS = {
+  "prospeccao": loadProspects,
+  "financeiro": loadReports,
+  "portfolio":  loadPortfolio,
+  "config":     loadConfig,
+  "auditoria":  loadAudit,
+  "abteste":    loadABTests,
+};
+
+function _switchTab(tabName) {
+  _activeTab = tabName;
+  document.querySelectorAll(".board-tab").forEach(b =>
+    b.classList.toggle("active", b.dataset.tab === tabName)
+  );
+  // Show/hide panels
+  $("tab-board").style.display = tabName === "board" ? "" : "none";
+  ["prospect-panel","tab-financeiro","tab-portfolio","tab-config","tab-auditoria","tab-abteste"].forEach(id => {
+    const el = $(id);
+    if (el) el.classList.remove("visible");
+  });
+  const panel = _TAB_PANELS[tabName]?.();
+  if (panel && panel.id !== "tab-board") panel.classList.add("visible");
+  // Run loader
+  _TAB_LOADERS[tabName]?.();
+}
+
+document.querySelectorAll(".board-tab").forEach(btn => {
+  btn.addEventListener("click", () => _switchTab(btn.dataset.tab));
+});
+
+/* ─── Prospecção ─────────────────────────────────────────────────────── */
+function fmtDateTime(s) {
+  if (!s) return "—";
+  const d = new Date(String(s).replace(" ", "T") + "Z");
+  if (isNaN(d.getTime())) return s;
+  return d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" });
+}
+
+function badgeHTML(status) {
+  const labels = {
+    pendente:    "Pendente",
+    enviado:     "Enviado",
+    em_conversa: "Em conversa",
+    convertido:  "Convertido ✅",
+    rejeitado:   "Rejeitado",
+  };
+  return `<span class="badge badge-${status || 'pendente'}">${labels[status] || status}</span>`;
+}
+
+let _prospectsSnap = "";
+
+async function loadProspects() {
+  try {
+    // Busca todos para o badge (sem filtro de lote)
+    const rAll  = await fetch("/api/prospects");
+    const all   = rAll.ok ? await rAll.json() : [];
+    const pendAll = all.filter(p => p.status === "pendente").length;
+    const badge = $("prospect-count-badge");
+    if (pendAll > 0) { badge.textContent = pendAll; badge.style.display = ""; }
+    else { badge.style.display = "none"; }
+
+    // Busca filtrada pelo lote selecionado
+    const loteQ = (typeof _selectedLote !== "undefined" && _selectedLote !== "__all__")
+      ? _selectedLote : null;
+    const url  = loteQ ? `/api/prospects?lote=${encodeURIComponent(loteQ)}` : "/api/prospects";
+    const r    = await fetch(url);
+    if (!r.ok) throw new Error("Erro ao carregar prospectos");
+    const list = await r.json();
+
+    _prospectsSnap = JSON.stringify(list.map(p => p.id + p.status + (p.tentativas || 0)));
+
+    if (_activeTab !== "prospeccao") return;
+    renderProspects(list);
+    await loadLotes();
+  } catch (e) {
+    if (_activeTab === "prospeccao") toast("Erro ao carregar prospectos", "err");
+  }
+}
+
+function renderProspects(list) {
+  const tbody = $("prospect-tbody");
+  if (!list.length) {
+    const loteQ = (typeof _selectedLote !== "undefined" && _selectedLote !== "__all__") ? _selectedLote : null;
+    tbody.innerHTML = `<tr><td colspan="7" class="prospect-empty">${loteQ ? `Nenhum prospecto no lote "<b>${esc(loteQ)}</b>"` : "Nenhum prospecto cadastrado ainda.<br>Adicione um número acima para começar."}</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(p => {
+    const abordagem   = p.abordagem || "padrao";
+    const hasComparacao = abordagem === "antes_depois";
+    const abBadge     = hasComparacao
+      ? `<span class="badge-abordagem-antes_depois" title="Abordagem antes/depois">📸 A/D</span>`
+      : `<span class="badge-abordagem-padrao" title="Abordagem padrão">✉️</span>`;
+    const podeDisparar = p.status === "pendente" || p.status === "enviado";
+    const btnDisparar  = podeDisparar
+      ? `<button class="btn btn-soft" style="font-size:11px;padding:5px 9px;" data-pact="disparar" data-pid="${p.id}" data-pnome="${esc(p.nome || '')}">🚀</button>`
+      : "";
+    const btnAD = `<button class="btn btn-ghost" style="font-size:11px;padding:5px 9px;" title="Configurar Antes/Depois" onclick="openAbModal(${p.id})">📸</button>`;
+    const btnDel = `<button class="btn btn-ghost" style="font-size:11px;padding:5px 9px;" data-pact="delete" data-pid="${p.id}" data-pnome="${esc(p.nome || '')}">🗑</button>`;
+    return `
+    <tr>
+      <td><strong>${esc(p.nome || "—")}</strong></td>
+      <td style="font-variant-numeric:tabular-nums;">${fmtPhone(p.phone)}</td>
+      <td>${esc(p.negocio || "—")}</td>
+      <td>${badgeHTML(p.status)} ${abBadge}</td>
+      <td style="text-align:center;">${p.tentativas || 0}</td>
+      <td style="font-size:11.5px;color:var(--text-mut);">${fmtDateTime(p.ultimo_envio)}</td>
+      <td>
+        <div style="display:flex;gap:4px;">
+          ${btnDisparar}${btnAD}${btnDel}
+        </div>
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+async function addProspect() {
+  const phone   = $("p-phone").value.trim();
+  const nome    = $("p-nome").value.trim();
+  const negocio = $("p-negocio").value.trim();
+  const lote    = $("p-lote").value.trim();
+  if (!phone || !nome) { toast("Preencha telefone e nome", "err"); return; }
+  const btn = $("btn-add-prospect");
+  btn.disabled = true;
+  try {
+    const r = await fetch("/api/prospects", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone, nome, negocio, lote }),
+    });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      throw new Error(err.detail || "Erro ao adicionar");
+    }
+    $("p-phone").value = $("p-nome").value = $("p-negocio").value = "";
+    toast(`${nome} adicionado${lote ? " ao lote \""+lote+"\"" : ""}!`, "ok");
+    if (lote) _selectedLote = lote;
+    _prospectsSnap = "";
+    await loadProspects();
+  } catch (e) {
+    toast(e.message || "Erro ao adicionar", "err");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function disparar(pid, nome) {
+  if (!confirm(`Enviar mensagem inicial para ${nome || "este prospecto"}?`)) return;
+  try {
+    const r = await fetch(`/api/prospects/${pid}/disparar`, { method: "POST" });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || "Erro");
+    toast(data.enviado_whatsapp ? `Mensagem enviada para ${nome}!` : `Salvo (Z-API offline)`, "ok");
+    _prospectsSnap = "";
+    await loadProspects();
+  } catch (e) {
+    toast(e.message || "Erro ao disparar", "err");
+  }
+}
+
+async function dispararPendentes() {
+  const pendentes = document.querySelectorAll("[data-pact='disparar']").length;
+  if (!pendentes) { toast("Nenhum prospecto pendente", "err"); return; }
+  if (!confirm(`Disparar mensagem para ${pendentes} prospecto(s)?`)) return;
+  const btn = $("btn-disparar-pendentes");
+  btn.disabled = true; btn.textContent = "Disparando…";
+  try {
+    const loteQ = _loteParam();
+    const url   = "/api/prospects/disparar_pendentes" + (loteQ ? `?lote=${encodeURIComponent(loteQ)}` : "");
+    const r     = await fetch(url, { method: "POST" });
+    const data  = await r.json();
+    toast(`${data.disparados} disparo(s) realizados`, "ok");
+    _prospectsSnap = "";
+    await loadProspects();
+  } catch (e) {
+    toast("Erro ao disparar pendentes", "err");
+  } finally {
+    btn.disabled = false; btn.textContent = "⚡ Disparar agora";
+  }
+}
+
+async function enviarFollowups() {
+  if (!confirm("Enviar follow-up para prospectos sem resposta há +24h?")) return;
+  const btn = $("btn-followup");
+  btn.disabled = true; btn.textContent = "Enviando…";
+  try {
+    const r = await fetch("/api/prospects/followup", { method: "POST" });
+    const data = await r.json();
+    toast(data.followups ? `${data.followups} follow-up(s) enviados` : "Nenhum follow-up pendente", "ok");
+    _prospectsSnap = "";
+    await loadProspects();
+  } catch (e) {
+    toast("Erro ao enviar follow-ups", "err");
+  } finally {
+    btn.disabled = false; btn.textContent = "🔁 Enviar follow-ups (+24h)";
+  }
+}
+
+async function deleteProspect(pid, nome) {
+  if (!confirm(`Remover ${nome || "este prospecto"} da lista?`)) return;
+  try {
+    const r = await fetch(`/api/prospects/${pid}`, { method: "DELETE" });
+    if (!r.ok) throw new Error("Erro ao remover");
+    toast("Prospecto removido", "ok");
+    _prospectsSnap = "";
+    await loadProspects();
+  } catch (e) {
+    toast(e.message || "Erro ao remover", "err");
+  }
+}
+
+// ── Estado de lotes ─────────────────────────────────────────────────────────
+let _selectedLote = "__all__";   // "__all__" = todos, ou nome do lote
+
+function _loteParam() {
+  return _selectedLote === "__all__" ? "" : _selectedLote;
+}
+
+async function loadLotes() {
+  try {
+    const r    = await fetch("/api/prospects/lotes");
+    const list = await r.json();
+
+    // Preenche datalist para autocomplete
+    const dl = $("lote-datalist");
+    dl.innerHTML = list.map(l => `<option value="${esc(l.lote || '(sem lote)')}"></option>`).join("");
+
+    // Sidebar
+    const sidebar = $("lote-sidebar");
+    // Remove lotes dinâmicos anteriores (mantém o "Todos")
+    [...sidebar.querySelectorAll(".lote-item:not(#lote-all)")].forEach(el => el.remove());
+
+    let totalAll = 0, pendAll = 0;
+    for (const l of list) {
+      totalAll += l.total;
+      pendAll  += l.pendentes || 0;
+      const nome = l.lote || "(sem lote)";
+      const div  = document.createElement("div");
+      div.className = "lote-item" + (_selectedLote === nome ? " active" : "");
+      div.dataset.lote = nome;
+      div.innerHTML = `
+        <div class="lote-item-name" title="${esc(nome)}">${esc(nome)}</div>
+        <div class="lote-item-meta">${l.total} contato${l.total !== 1 ? "s" : ""}</div>
+        ${l.pendentes ? `<div class="lote-item-pend">▶ ${l.pendentes} pendente${l.pendentes !== 1 ? "s" : ""}</div>` : ""}
+      `;
+      div.addEventListener("click", () => selectLote(nome));
+      sidebar.appendChild(div);
+    }
+    $("lote-all-meta").textContent = `${totalAll} contatos · ${pendAll} pend.`;
+    $("lote-all").classList.toggle("active", _selectedLote === "__all__");
+    $("lote-all").onclick = () => selectLote("__all__");
+  } catch(e) {}
+}
+
+function selectLote(nome) {
+  _selectedLote = nome;
+  // Atualiza visual ativo
+  document.querySelectorAll(".lote-item").forEach(el =>
+    el.classList.toggle("active", el.dataset.lote === nome || (nome === "__all__" && el.id === "lote-all"))
+  );
+  const label = nome === "__all__" ? "Todos os lotes" : `Lote: ${nome}`;
+  $("lote-toolbar-label").textContent = label;
+  _prospectsSnap = "";
+  loadProspects();
+  // Mostra/esconde barra de imagem e carrega config do lote
+  refreshLoteImgBar(nome);
+}
+
+// ── Badge de imagem do lote ──────────────────────────────────────────────────
+async function refreshLoteImgBar(lote) {
+  const badge    = $("lote-img-badge");
+  const cfgBtn   = $("btn-config-lote");
+  if (!badge) return;
+
+  const isAll = !lote || lote === "__all__";
+  if (cfgBtn) cfgBtn.style.display = isAll ? "none" : "";
+  if (isAll) { badge.style.display = "none"; return; }
+
+  try {
+    const r   = await fetch(`/api/prospects/lote_config/${encodeURIComponent(lote)}`);
+    const cfg = await r.json();
+    const hasAny = cfg.has_img || cfg.has_img2;
+    if (hasAny) {
+      const parts = [];
+      if (cfg.has_img)  parts.push("antes");
+      if (cfg.has_img2) parts.push("depois");
+      $("lote-img-badge-name").textContent = parts.join(" + ");
+      badge.style.display = "";
+    } else {
+      badge.style.display = "none";
+    }
+  } catch(e) { badge.style.display = "none"; }
+}
+
+// ── Modal: Configuração de Lote (antes + depois + mensagem) ─────────────────
+let _cfgSlot1 = { file: null, remove: false, serverSrc: "" };
+let _cfgSlot2 = { file: null, remove: false, serverSrc: "" };
+let _cfgFirstProspect = { nome: "Cliente", negocio: "seu negócio" };
+
+function _cfgSlotLoad(slot, imgUrl, filename) {
+  const n = slot; // 1 ou 2
+  const previewEl = $(`cfg-img${n}-preview`);
+  const emptyEl   = $(`cfg-img${n}-empty`);
+  const imgEl     = $(`cfg-img${n}-el`);
+  const nameEl    = $(`cfg-img${n}-name`);
+  const state     = n === 1 ? _cfgSlot1 : _cfgSlot2;
+  state.file = null; state.remove = false;
+  if (imgUrl) {
+    imgEl.src           = imgUrl;
+    state.serverSrc     = imgUrl;
+    previewEl.style.display = "";
+    emptyEl.style.display   = "none";
+    nameEl.textContent  = filename || imgUrl.split("/").pop();
+  } else {
+    imgEl.src           = "";
+    state.serverSrc     = "";
+    previewEl.style.display = "none";
+    emptyEl.style.display   = "";
+    nameEl.textContent  = "—";
+  }
+}
+
+function _cfgRenderPreview() {
+  const msg  = ($("lote-cfg-msg").value || "").trim();
+  const nome = _cfgFirstProspect.nome || "Cliente";
+  const neg  = _cfgFirstProspect.negocio || "seu negócio";
+  const rendered = msg
+    ? msg.replace(/\{nome\}/gi, nome).replace(/\{negocio\}/gi, neg)
+    : `Olá, ${nome}! Vi que você tem ${neg} e queria apresentar um serviço exclusivo 📸`;
+  $("lote-cfg-prev-bubble").textContent = rendered;
+
+  // Prévia Antes
+  const prevAntes   = $("lote-cfg-prev-antes");
+  const prevAntesEl = $("lote-cfg-prev-antes-el");
+  let src1 = "";
+  if (!_cfgSlot1.remove) {
+    src1 = _cfgSlot1.file ? URL.createObjectURL(_cfgSlot1.file) : _cfgSlot1.serverSrc;
+  }
+  if (src1) { prevAntesEl.src = src1; prevAntes.style.display = ""; }
+  else       { prevAntes.style.display = "none"; }
+
+  // Prévia Depois
+  const prevDepois   = $("lote-cfg-prev-depois");
+  const prevDepoisEl = $("lote-cfg-prev-depois-el");
+  let src2 = "";
+  if (!_cfgSlot2.remove) {
+    src2 = _cfgSlot2.file ? URL.createObjectURL(_cfgSlot2.file) : _cfgSlot2.serverSrc;
+  }
+  if (src2) { prevDepoisEl.src = src2; prevDepois.style.display = ""; }
+  else       { prevDepois.style.display = "none"; }
+}
+
+// Handler genérico para escolher arquivo de um slot
+function _cfgOnFileChange(slot, file) {
+  const n     = slot;
+  const state = n === 1 ? _cfgSlot1 : _cfgSlot2;
+  if (!file) return;
+  state.file   = file;
+  state.remove = false;
+  const imgEl     = $(`cfg-img${n}-el`);
+  imgEl.src       = URL.createObjectURL(file);
+  $(`cfg-img${n}-preview`).style.display = "";
+  $(`cfg-img${n}-empty`).style.display   = "none";
+  $(`cfg-img${n}-name`).textContent      = file.name;
+  _cfgRenderPreview();
+}
+
+// Handler genérico para remover imagem de um slot
+function _cfgOnRemove(slot) {
+  const n     = slot;
+  const state = n === 1 ? _cfgSlot1 : _cfgSlot2;
+  state.remove    = true;
+  state.file      = null;
+  state.serverSrc = "";
+  $(`cfg-img${n}-el`).src          = "";
+  $(`cfg-img${n}-preview`).style.display = "none";
+  $(`cfg-img${n}-empty`).style.display   = "";
+  $(`cfg-img${n}-name`).textContent      = "—";
+  if (n === 1) $("lote-img-input").value  = "";
+  else         $("lote-img2-input").value = "";
+  _cfgRenderPreview();
+}
+
+async function openLoteConfig() {
+  if (!_selectedLote || _selectedLote === "__all__") return;
+
+  // Reset estado
+  _cfgSlot1 = { file: null, remove: false, serverSrc: "" };
+  _cfgSlot2 = { file: null, remove: false, serverSrc: "" };
+  $("lote-img-input").value  = "";
+  $("lote-img2-input").value = "";
+
+  // Carrega primeiro prospecto para prévia
+  try {
+    const rp = await fetch(`/api/prospects?lote=${encodeURIComponent(_selectedLote)}`);
+    const dp = await rp.json();
+    const first = Array.isArray(dp) ? dp[0] : null;
+    if (first) {
+      _cfgFirstProspect = {
+        nome:    first.nome    || "Cliente",
+        negocio: first.negocio || "seu negócio",
+      };
+    }
+  } catch(e) {}
+
+  // Carrega config atual
+  try {
+    const r   = await fetch(`/api/prospects/lote_config/${encodeURIComponent(_selectedLote)}`);
+    const cfg = await r.json();
+
+    $("lote-cfg-subtitle").textContent = `Lote: ${_selectedLote}`;
+    $("lote-cfg-msg").value = cfg.mensagem || "";
+
+    _cfgSlotLoad(1, cfg.img_url  || "", cfg.img_filename  || "");
+    _cfgSlotLoad(2, cfg.img2_url || "", cfg.img2_filename || "");
+    _cfgRenderPreview();
+  } catch(e) {}
+
+  $("ov-lote-config").style.display = "flex";
+}
+
+async function saveLoteConfig() {
+  if (!_selectedLote || _selectedLote === "__all__") return;
+  const btn = $("btn-cfg-salvar");
+  btn.disabled = true; btn.textContent = "Salvando…";
+
+  try {
+    // Slot 1 (Antes)
+    if (_cfgSlot1.remove) {
+      await fetch(`/api/prospects/lote_imagem/${encodeURIComponent(_selectedLote)}?slot=1`, { method: "DELETE" });
+    } else if (_cfgSlot1.file) {
+      const form = new FormData();
+      form.append("file", _cfgSlot1.file);
+      const r = await fetch(`/api/prospects/lote_imagem/${encodeURIComponent(_selectedLote)}?slot=1`, {
+        method: "POST", body: form,
+      });
+      if (!r.ok) { toast((await r.json().catch(()=>({}))).detail || "Erro ao enviar imagem 'antes'", "err"); return; }
+    }
+
+    // Slot 2 (Depois)
+    if (_cfgSlot2.remove) {
+      await fetch(`/api/prospects/lote_imagem/${encodeURIComponent(_selectedLote)}?slot=2`, { method: "DELETE" });
+    } else if (_cfgSlot2.file) {
+      const form = new FormData();
+      form.append("file", _cfgSlot2.file);
+      const r = await fetch(`/api/prospects/lote_imagem/${encodeURIComponent(_selectedLote)}?slot=2`, {
+        method: "POST", body: form,
+      });
+      if (!r.ok) { toast((await r.json().catch(()=>({}))).detail || "Erro ao enviar imagem 'depois'", "err"); return; }
+    }
+
+    // Mensagem personalizada
+    const msg = ($("lote-cfg-msg").value || "").trim();
+    await fetch(`/api/prospects/lote_config/${encodeURIComponent(_selectedLote)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mensagem: msg }),
+    });
+
+    toast("Configuração do lote salva!");
+    $("ov-lote-config").style.display = "none";
+    refreshLoteImgBar(_selectedLote);
+  } catch(e) {
+    toast("Erro ao salvar", "err");
+  } finally {
+    btn.disabled = false; btn.textContent = "💾 Salvar configuração";
+  }
+}
+
+// Event listeners — file inputs
+$("lote-img-input")?.addEventListener("change",  () => _cfgOnFileChange(1, $("lote-img-input").files[0]));
+$("lote-img2-input")?.addEventListener("change", () => _cfgOnFileChange(2, $("lote-img2-input").files[0]));
+
+// Remove buttons
+$("btn-cfg-img1-remove")?.addEventListener("click", () => _cfgOnRemove(1));
+$("btn-cfg-img2-remove")?.addEventListener("click", () => _cfgOnRemove(2));
+
+// Mensagem padrão
+$("btn-cfg-msg-limpar")?.addEventListener("click", () => {
+  $("lote-cfg-msg").value = "";
+  _cfgRenderPreview();
+});
+
+// Atualiza prévia ao digitar
+$("lote-cfg-msg")?.addEventListener("input", _cfgRenderPreview);
+
+// Fechar modal
+function _closeLoteCfg() { $("ov-lote-config").style.display = "none"; }
+$("btn-cfg-cancelar")?.addEventListener("click",  _closeLoteCfg);
+$("lote-cfg-close")?.addEventListener("click",    _closeLoteCfg);
+$("ov-lote-config")?.addEventListener("click", e => {
+  if (e.target === $("ov-lote-config")) _closeLoteCfg();
+});
+
+// Salvar / Abrir
+$("btn-cfg-salvar")?.addEventListener("click",  saveLoteConfig);
+$("btn-config-lote")?.addEventListener("click", openLoteConfig);
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🌐 BUSCA AUTOMÁTICA DE PROSPECTS (OSM scraper integrado)
+// ═══════════════════════════════════════════════════════════════════════════
+
+async function _scrapeLoadNichos() {
+  // Carrega nichos disponíveis no select
+  const sel = $("scr-nicho");
+  if (!sel || sel.dataset.loaded === "1") return;
+  try {
+    const r = await fetch("/api/prospects/scrape/nichos");
+    const d = await r.json();
+    sel.innerHTML = "";
+    const LABELS = {
+      hamburgueria:  "🍔 Hamburguerias",
+      restaurante:   "🍽️ Restaurantes",
+      pizzaria:      "🍕 Pizzarias",
+      lanchonete:    "🥪 Lanchonetes",
+      padaria:       "🥖 Padarias",
+      cafeteria:     "☕ Cafeterias",
+      salao:         "💇 Salões de beleza",
+      barbearia:     "💈 Barbearias",
+      loja_roupas:   "👔 Lojas de roupa",
+      calcados:      "👟 Calçados",
+      academia:      "🏋️ Academias",
+      pet_shop:      "🐶 Pet shops",
+      farmacia:      "💊 Farmácias",
+      supermercado:  "🛒 Supermercados/mercearias",
+      otica:         "👓 Óticas",
+      joalheria:     "💎 Joalherias",
+    };
+    for (const n of d.nichos || []) {
+      const opt = document.createElement("option");
+      opt.value = n;
+      opt.textContent = LABELS[n] || n;
+      sel.appendChild(opt);
+    }
+    sel.dataset.loaded = "1";
+  } catch(e) {
+    sel.innerHTML = '<option value="">Erro ao carregar</option>';
+  }
+}
+
+function _scrapeOpen() {
+  _scrapeLoadNichos();
+  // Reset
+  $("scr-cidade").value = "";
+  $("scr-lote").value = "";
+  $("scr-max").value = "50";
+  $("scr-keep-chains").checked = false;
+  $("scr-status").style.display = "none";
+  $("scr-result").style.display = "none";
+  $("btn-scrape-go").disabled = false;
+  $("btn-scrape-go").textContent = "🚀 Buscar e criar lote";
+  $("ov-scrape").style.display = "flex";
+  setTimeout(() => $("scr-cidade").focus(), 100);
+}
+
+function _scrapeClose() {
+  $("ov-scrape").style.display = "none";
+}
+
+async function _scrapeRun() {
+  const cidade = $("scr-cidade").value.trim();
+  const nicho  = $("scr-nicho").value;
+  const lote   = $("scr-lote").value.trim();
+  const max    = parseInt($("scr-max").value, 10) || 50;
+  const keepChains = $("scr-keep-chains").checked;
+
+  if (!cidade) { toast("Informe a cidade", "err"); $("scr-cidade").focus(); return; }
+  if (!nicho)  { toast("Escolha um nicho", "err"); return; }
+  if (max < 1 || max > 500) { toast("Máximo entre 1 e 500", "err"); return; }
+
+  const btn = $("btn-scrape-go");
+  btn.disabled = true; btn.textContent = "Buscando…";
+  $("scr-status").style.display = "";
+  $("scr-status-text").textContent = `Buscando ${nicho} em ${cidade}…`;
+  $("scr-status-sub").textContent  = "Consultando OpenStreetMap. Não feche essa janela.";
+  $("scr-result").style.display = "none";
+
+  try {
+    const r = await fetch("/api/prospects/scrape", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        cidade, nicho, lote, max,
+        keep_chains: keepChains,
+      }),
+    });
+    const d = await r.json();
+
+    if (!r.ok) {
+      $("scr-status").style.display = "none";
+      toast(d.detail || "Erro na busca", "err");
+      btn.disabled = false; btn.textContent = "🚀 Buscar e criar lote";
+      return;
+    }
+
+    // Mostra resultado
+    $("scr-status").style.display = "none";
+    $("scr-result").style.display = "";
+    const completou = d.inseridos >= d.solicitado;
+    $("scr-result-title").textContent = completou
+      ? `Lote "${d.lote}" criado!`
+      : `Lote "${d.lote}" criado (parcial)`;
+    $("scr-result-body").innerHTML = `
+      <div>🌐 Encontrados no mapa: <b>${d.encontrados}</b></div>
+      <div>✅ Inseridos no board: <b style="color:var(--entregue);">${d.inseridos}</b> de ${d.solicitado} pedidos</div>
+      ${d.filtrados_existentes ? `<div>🔁 Já estavam no seu board (deduplicados): <b>${d.filtrados_existentes}</b></div>` : ""}
+      ${d.duplicados ? `<div>♻ Duplicados ao inserir: <b>${d.duplicados}</b></div>` : ""}
+      ${d.erros ? `<div style="color:var(--ajuste);">⚠ Erros: <b>${d.erros}</b></div>` : ""}
+      ${d.exhausted ? `
+        <div style="margin-top:10px;padding:8px 10px;background:var(--pronto-sf);border:1px solid var(--pronto-bd);border-radius:6px;font-size:11.5px;color:var(--pronto);">
+          ⚠ <b>A cidade não tinha ${d.solicitado} contatos novos disponíveis.</b>
+          Tente: outra cidade, outro nicho, ou aumentar a base do OpenStreetMap.
+        </div>` : ""}
+      <div style="margin-top:8px;font-size:11.5px;color:var(--text-soft);">
+        O lote já apareceu na sidebar à esquerda. Configure imagens em ⚙️ Config. lote, depois 🚀 Enviar lote.
+      </div>
+    `;
+
+    btn.textContent = "✓ Buscar novamente";
+    btn.disabled = false;
+
+    // Atualiza sidebar de lotes e tabela
+    toast(`✅ ${d.inseridos} prospects novos no lote "${d.lote}"`, "ok");
+    if (typeof loadLotes === "function") await loadLotes();
+    if (typeof loadProspects === "function") {
+      _selectedLote = d.lote;
+      _prospectsSnap = "";
+      await loadProspects();
+      if (typeof selectLote === "function") selectLote(d.lote);
+    }
+
+  } catch(e) {
+    $("scr-status").style.display = "none";
+    toast("Erro de rede ao buscar prospects", "err");
+    btn.disabled = false; btn.textContent = "🚀 Buscar e criar lote";
+  }
+}
+
+// Event listeners
+$("btn-scrape-open") ?.addEventListener("click", _scrapeOpen);
+$("btn-scrape-close")?.addEventListener("click", _scrapeClose);
+$("btn-scrape-go")   ?.addEventListener("click", _scrapeRun);
+$("ov-scrape")?.addEventListener("click", e => {
+  if (e.target === $("ov-scrape")) _scrapeClose();
+});
+$("scr-cidade")?.addEventListener("keydown", e => { if (e.key === "Enter") _scrapeRun(); });
+
+
+// ── CSV Import ──────────────────────────────────────────────────────────────
+let _csvFile = null;
+$("btn-csv-choose").addEventListener("click", () => $("csv-file-input").click());
+$("csv-file-input").addEventListener("change", e => {
+  _csvFile = e.target.files[0] || null;
+  $("csv-filename").textContent = _csvFile ? _csvFile.name : "nenhum arquivo selecionado";
+  $("btn-csv-import").disabled  = !_csvFile;
+  // Sugere nome do lote pelo nome do arquivo
+  if (_csvFile && !$("csv-lote-name").value) {
+    $("csv-lote-name").value = _csvFile.name.replace(/\.[^.]+$/, "").replace(/_/g, " ");
+  }
+});
+
+$("btn-csv-import").addEventListener("click", async () => {
+  if (!_csvFile) return;
+  const loteNome = $("csv-lote-name").value.trim();
+  if (!loteNome) { toast("Informe o nome do lote antes de importar", "err"); return; }
+  const btn = $("btn-csv-import");
+  btn.disabled = true; btn.textContent = "Importando…";
+  try {
+    const fd = new FormData();
+    fd.append("file", _csvFile);
+    const r    = await fetch(`/api/prospects/import_csv?lote=${encodeURIComponent(loteNome)}`, { method: "POST", body: fd });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || "Erro na importação");
+    toast(`✅ ${data.imported} importado(s) para "${loteNome}" · ${data.skipped} já existiam`, "ok");
+    _csvFile = null;
+    $("csv-filename").textContent = "nenhum arquivo selecionado";
+    $("csv-file-input").value = "";
+    // Seleciona automaticamente o lote importado
+    _selectedLote = loteNome;
+    _prospectsSnap = "";
+    await loadProspects();
+  } catch (e) {
+    toast(e.message || "Erro ao importar CSV", "err");
+  } finally {
+    btn.disabled = false; btn.textContent = "⬆ Importar";
+  }
+});
+
+// ── Enviar Lote ─────────────────────────────────────────────────────────────
+let _loteInterval = null;
+
+async function startLote() {
+  const pendentes = document.querySelectorAll("[data-pact='disparar']").length;
+  if (!pendentes) { toast("Nenhum prospecto pendente neste lote", "err"); return; }
+  // Abre prévia antes de confirmar o envio
+  await openLotePreview();
+}
+
+async function openLotePreview() {
+  const lote = _loteParam() || "__all__";
+  try {
+    const url = lote === "__all__"
+      ? "/api/prospects/lote_preview/__all__"
+      : `/api/prospects/lote_preview/${encodeURIComponent(lote)}`;
+    const r    = await fetch(url);
+    const data = await r.json();
+
+    // Preenche os dados do modal
+    $("prev-total").textContent   = data.total_pendente;
+    $("prev-tem-img").textContent = data.has_image ? "Sim ✅" : "Não ❌";
+    $("prev-lote-name").textContent = lote === "__all__" ? "Todos" : lote;
+
+    // Imagem
+    const imgWrap = $("prev-img-wrap");
+    const imgEl   = $("prev-img");
+    if (data.has_image && data.img_url) {
+      imgEl.src = data.img_url;
+      imgWrap.style.display = "";
+    } else {
+      imgWrap.style.display = "none";
+    }
+
+    // Mensagem — formata *bold* do WhatsApp como <strong>
+    const fmtWa = t => esc(t).replace(/\*(.*?)\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>");
+    $("prev-msg-bubble").innerHTML = fmtWa(data.preview_msg || "");
+
+    // Destinatários
+    const samplesEl = $("prev-samples");
+    if (data.samples && data.samples.length) {
+      samplesEl.innerHTML = data.samples.map(s => `
+        <div style="display:flex;align-items:center;gap:10px;padding:7px 10px;
+             background:var(--surface);border:1px solid var(--border);border-radius:7px;">
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12.5px;font-weight:600;">${esc(s.nome)}</div>
+            <div style="font-size:11.5px;color:var(--text-soft);">${fmtPhone(s.phone)} · ${esc(s.negocio)}</div>
+          </div>
+        </div>`).join("");
+      if (data.total_pendente > data.samples.length) {
+        samplesEl.innerHTML += `<div style="font-size:11.5px;color:var(--text-soft);text-align:center;padding:6px 0;">
+          + ${data.total_pendente - data.samples.length} outros destinatários…</div>`;
+      }
+    } else {
+      samplesEl.innerHTML = `<p style="color:var(--text-soft);font-size:12px;">Nenhum pendente encontrado.</p>`;
+    }
+
+    // Abre modal
+    $("ov-lote-preview").style.display = "flex";
+
+  } catch(e) {
+    toast("Erro ao carregar prévia", "err");
+    console.error(e);
+  }
+}
+
+async function _confirmarEnvioLote() {
+  $("ov-lote-preview").style.display = "none";
+  const btn = $("btn-disparar-lote");
+  btn.disabled = true; btn.textContent = "⏳ Enviando…";
+  try {
+    const loteQ = _loteParam();
+    const url   = "/api/prospects/disparar_lote" + (loteQ ? `?lote=${encodeURIComponent(loteQ)}` : "");
+    const r     = await fetch(url, { method: "POST" });
+    const data  = await r.json();
+    if (!r.ok) throw new Error(data.detail || "Erro");
+    if (data.status === "nenhum_pendente") {
+      toast("Nenhum pendente", "err"); btn.disabled=false; btn.textContent="🚀 Enviar lote"; return;
+    }
+    toast(`Lote iniciado — ${data.total} mensagens agendadas`, "ok");
+    $("lote-status-bar").classList.add("visible");
+    _loteInterval = setInterval(pollLoteStatus, 5000);
+  } catch(e) {
+    toast(e.message || "Erro ao iniciar lote", "err");
+    btn.disabled = false; btn.textContent = "🚀 Enviar lote";
+  }
+}
+
+// Eventos do modal de prévia
+$("btn-preview-enviar")?.addEventListener("click",   _confirmarEnvioLote);
+$("btn-preview-cancelar")?.addEventListener("click", () => { $("ov-lote-preview").style.display = "none"; });
+$("lote-preview-close")?.addEventListener("click",  () => { $("ov-lote-preview").style.display = "none"; });
+$("ov-lote-preview")?.addEventListener("click", e => {
+  if (e.target === $("ov-lote-preview")) $("ov-lote-preview").style.display = "none";
+});
+
+async function pollLoteStatus() {
+  try {
+    const r    = await fetch("/api/prospects/lote_status");
+    const data = await r.json();
+    const pct  = data.total ? Math.round((data.sent / data.total) * 100) : 0;
+    $("lote-prog-text").textContent = `${data.sent} / ${data.total}`;
+    $("lote-prog-fill").style.width = pct + "%";
+
+    if (data.current) {
+      $("lote-current-text").textContent = `Enviando para: ${data.current}`;
+    } else if (data.done) {
+      $("lote-current-text").textContent = "Concluído!";
+    }
+
+    if (data.waiting_secs > 0) {
+      const mins = Math.floor(data.waiting_secs / 60);
+      const secs = data.waiting_secs % 60;
+      $("lote-wait-text").textContent = `⏱ Próximo em ~${mins}m${secs > 0 ? secs+"s" : ""}`;
+    } else {
+      $("lote-wait-text").textContent = "";
+    }
+
+    if (data.done || !data.running) {
+      clearInterval(_loteInterval);
+      _loteInterval = null;
+      const btn = $("btn-disparar-lote");
+      btn.disabled = false; btn.textContent = "🚀 Enviar lote";
+      toast(`Lote concluído — ${data.sent} enviados`, "ok");
+      setTimeout(() => $("lote-status-bar").classList.remove("visible"), 6000);
+      _prospectsSnap = "";
+      await loadProspects();
+    }
+  } catch(e) { /* silencioso */ }
+}
+
+async function pararLote() {
+  const btn = $("btn-parar-lote");
+  btn.disabled = true; btn.textContent = "Parando…";
+  try {
+    await fetch("/api/prospects/lote_parar", { method: "POST" });
+    toast("Parada solicitada — aguardando envio atual terminar…", "ok");
+  } catch(e) {
+    toast("Erro ao parar lote", "err");
+    btn.disabled = false; btn.textContent = "⏹ Parar";
+  }
+}
+
+// Delegação de cliques na tabela de prospectos
+$("prospect-panel").addEventListener("click", e => {
+  const btn = e.target.closest("[data-pact]");
+  if (!btn) return;
+  const pid = btn.dataset.pid;
+  const nome = btn.dataset.pnome;
+  if (btn.dataset.pact === "disparar") disparar(pid, nome);
+  if (btn.dataset.pact === "delete")   deleteProspect(pid, nome);
+});
+
+$("btn-add-prospect").addEventListener("click", addProspect);
+$("p-lote").addEventListener("keydown", e => { if (e.key === "Enter") addProspect(); });
+$("btn-disparar-lote").addEventListener("click", startLote);
+$("btn-disparar-pendentes").addEventListener("click", dispararPendentes);
+$("btn-followup").addEventListener("click", enviarFollowups);
+$("btn-reload-prospects").addEventListener("click", () => { _prospectsSnap = ""; loadProspects(); });
+
+// Verifica status do lote ao carregar (caso esteja rodando)
+(async () => {
+  try {
+    const r = await fetch("/api/prospects/lote_status");
+    const d = await r.json();
+    if (d.running) {
+      $("lote-status-bar").classList.add("visible");
+      $("btn-disparar-lote").disabled = true;
+      $("btn-disparar-lote").textContent = "⏳ Enviando…";
+      _loteInterval = setInterval(pollLoteStatus, 5000);
+    }
+  } catch(e) {}
+})();
+
+/* ═══════════════════════════════════════════════════════════════════
+   📊 FINANCEIRO
+   ═══════════════════════════════════════════════════════════════════ */
+
+const _FUNNEL_COLORS = {
+  pronto:               "#d97706",
+  ajuste:               "#e11d48",
+  entregue:             "#059669",
+  aguardando_pagamento: "#7c3aed",
+  fechado:              "#6366f1",
+};
+const _FUNNEL_LABELS = {
+  pronto:               "Pronto p/ gerar",
+  ajuste:               "Em ajuste",
+  entregue:             "Entregue",
+  aguardando_pagamento: "Aguard. pagamento",
+  fechado:              "Finalizado",
+};
+
+function _drawRevenueChart(data) {
+  const canvas = $("chart-revenue");
+  const empty  = $("chart-revenue-empty");
+  if (!canvas) return;
+  if (!data.length) {
+    canvas.style.display = "none";
+    if (empty) empty.style.display = "";
+    return;
+  }
+  canvas.style.display = "";
+  if (empty) empty.style.display = "none";
+
+  const ctx  = canvas.getContext("2d");
+  const dpr  = window.devicePixelRatio || 1;
+  const W    = canvas.parentElement.clientWidth - 36;
+  const H    = 180;
+  canvas.width  = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.width  = W + "px";
+  canvas.style.height = H + "px";
+  ctx.scale(dpr, dpr);
+
+  ctx.clearRect(0, 0, W, H);
+
+  const maxVal = Math.max(...data.map(d => d.receita), 1);
+  const pad = { left: 50, right: 16, top: 12, bottom: 28 };
+  const chartW = W - pad.left - pad.right;
+  const chartH = H - pad.top - pad.bottom;
+  const barW   = Math.max(6, Math.floor(chartW / data.length) - 4);
+
+  // Grid lines
+  ctx.strokeStyle = "#e6e6e9";
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.top + chartH - (chartH / 4) * i;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
+    const val = Math.round((maxVal / 4) * i);
+    ctx.fillStyle = "#a1a1aa"; ctx.font = "10px system-ui";
+    ctx.textAlign = "right";
+    ctx.fillText("R$" + val, pad.left - 6, y + 4);
+  }
+
+  // Bars
+  data.forEach((d, i) => {
+    const x = pad.left + i * (chartW / data.length) + (chartW / data.length - barW) / 2;
+    const barH_px = Math.max(2, (d.receita / maxVal) * chartH);
+    const y = pad.top + chartH - barH_px;
+
+    // Gradient
+    const grad = ctx.createLinearGradient(0, y, 0, y + barH_px);
+    grad.addColorStop(0, "#6366f1");
+    grad.addColorStop(1, "#818cf8");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    const r = Math.min(4, barW / 2);
+    ctx.roundRect(x, y, barW, barH_px, [r, r, 0, 0]);
+    ctx.fill();
+
+    // Date label
+    const label = (d.dia || "").slice(5); // MM-DD
+    ctx.fillStyle = "#71717a"; ctx.font = "9px system-ui";
+    ctx.textAlign = "center";
+    ctx.fillText(label, x + barW / 2, H - 6);
+  });
+}
+
+function _renderFunnel(funnel) {
+  const el = $("fin-funnel");
+  if (!el) return;
+  const total = Math.max(funnel.total, 1);
+  const keys  = ["pronto","ajuste","entregue","aguardando_pagamento","fechado"];
+  el.innerHTML = keys.map(k => {
+    const n   = funnel[k] || 0;
+    const pct = Math.round((n / total) * 100);
+    return `<div class="funnel-row">
+      <div class="funnel-label">${_FUNNEL_LABELS[k] || k}</div>
+      <div class="funnel-bar-wrap">
+        <div class="funnel-bar" style="width:${pct}%;background:${_FUNNEL_COLORS[k]};"></div>
+      </div>
+      <div class="funnel-num">${n}</div>
+    </div>`;
+  }).join("");
+}
+
+function _renderCategories(cats) {
+  const el = $("fin-cats");
+  if (!el || !cats.length) { if (el) el.innerHTML = `<p style="font-size:12px;color:var(--text-soft);">Nenhuma receita categorizada ainda.</p>`; return; }
+  const maxR = Math.max(...cats.map(c => c.receita), 1);
+  el.innerHTML = cats.map(c => `
+    <div class="cat-row">
+      <div class="cat-name">${esc(c.categoria)}</div>
+      <div class="cat-bar-wrap"><div class="cat-bar" style="width:${Math.round((c.receita/maxR)*100)}%;"></div></div>
+      <div class="cat-val">R$ ${c.receita} · ${c.pedidos} ped.</div>
+    </div>`).join("");
+}
+
+async function loadReports() {
+  try {
+    const r = await fetch("/api/reports/summary");
+    const d = await r.json();
+    $("fin-total").textContent   = "R$ " + (d.faturamento_total || 0);
+    $("fin-hoje").textContent    = "R$ " + (d.faturamento_hoje  || 0);
+    $("fin-ticket").textContent  = "R$ " + (d.ticket_medio      || 0);
+    $("fin-conv").textContent    = (d.taxa_conversao || 0) + "%";
+    $("fin-delivery").textContent = (d.avg_delivery_hours || 0) + "h";
+    _drawRevenueChart(d.revenue_30d || []);
+    _renderFunnel(d.funnel || {});
+    _renderCategories(d.by_category || []);
+  } catch(e) {
+    toast("Erro ao carregar relatórios", "err");
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   🖼️ PORTFÓLIO
+   ═══════════════════════════════════════════════════════════════════ */
+
+async function loadPortfolio() {
+  try {
+    const r = await fetch("/api/portfolio");
+    const items = await r.json();
+    const grid = $("portfolio-grid");
+    if (!grid) return;
+    if (!items.length) {
+      grid.innerHTML = `<div class="portfolio-empty">Nenhuma imagem no portfólio ainda.<br>Adicione uma URL acima ou faça upload via card.</div>`;
+      return;
+    }
+    grid.innerHTML = items.map(item => `
+      <div class="portfolio-item ${item.ativo ? "" : "inactive"}" data-ptf-id="${item.id}">
+        <img src="${esc(item.image_url)}" alt="${esc(item.descricao || item.categoria)}"
+             onerror="this.style.height='60px';this.style.background='var(--surface-2)'">
+        <div class="pi-body">
+          <div class="pi-cat">${esc(item.categoria || "geral")}</div>
+          <div class="pi-desc">${esc(item.descricao || "—")}</div>
+        </div>
+        <div class="pi-actions">
+          <button class="btn btn-ghost" style="font-size:11px;flex:1;" data-ptf-act="toggle" data-ptf-id="${item.id}">
+            ${item.ativo ? "⏸ Ocultar" : "▶ Ativar"}
+          </button>
+          <button class="btn btn-ghost btn-icon" style="color:var(--ajuste);" data-ptf-act="delete" data-ptf-id="${item.id}" title="Remover">🗑</button>
+        </div>
+      </div>`).join("");
+  } catch(e) {
+    toast("Erro ao carregar portfólio", "err");
+  }
+}
+
+async function addPortfolioItem() {
+  const url  = $("ptf-url").value.trim();
+  const cat  = $("ptf-cat").value.trim() || "geral";
+  const desc = $("ptf-desc").value.trim();
+  if (!url) { toast("Informe a URL da imagem", "err"); return; }
+  const btn = $("btn-add-ptf");
+  btn.disabled = true;
+  try {
+    const r = await fetch("/api/portfolio", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image_url: url, categoria: cat, descricao: desc }),
+    });
+    if (!r.ok) throw new Error("Falha ao adicionar");
+    $("ptf-url").value = $("ptf-desc").value = "";
+    toast("Imagem adicionada ao portfólio", "ok");
+    await loadPortfolio();
+  } catch(e) { toast(e.message || "Erro", "err"); }
+  finally { btn.disabled = false; }
+}
+
+$("tab-portfolio").addEventListener("click", async e => {
+  const btn = e.target.closest("[data-ptf-act]");
+  if (!btn) return;
+  const pid = btn.dataset.ptfId;
+  const act = btn.dataset.ptfAct;
+  if (act === "toggle") {
+    try {
+      await fetch(`/api/portfolio/${pid}/toggle`, { method: "POST" });
+      await loadPortfolio();
+    } catch { toast("Erro ao alternar status", "err"); }
+  } else if (act === "delete") {
+    if (!confirm("Remover esta imagem do portfólio?")) return;
+    try {
+      await fetch(`/api/portfolio/${pid}`, { method: "DELETE" });
+      toast("Imagem removida", "ok");
+      await loadPortfolio();
+    } catch { toast("Erro ao remover", "err"); }
+  }
+});
+
+$("btn-add-ptf").addEventListener("click", addPortfolioItem);
+
+/* ═══════════════════════════════════════════════════════════════════
+   ⚙️ CONFIGURAÇÕES
+   ═══════════════════════════════════════════════════════════════════ */
+
+async function loadConfig() {
+  try {
+    const [pricingR, optoutR] = await Promise.all([
+      fetch("/api/pricing"),
+      fetch("/api/optout"),
+    ]);
+    const pricing = await pricingR.json();
+    const optouts = await optoutR.json();
+
+    // Fill pricing fields
+    $("cfg-base").value        = pricing.base_price        || "";
+    $("cfg-min").value         = pricing.min_price         || "";
+    $("cfg-video").value       = pricing.video_base_price   || "";
+    $("cfg-bulk-thresh").value = pricing.bulk_threshold     || "";
+    $("cfg-bulk-pct").value    = pricing.bulk_discount_pct  || "";
+    $("cfg-pix").value         = pricing.pix_key            || "";
+
+    // Render optout table
+    const tbody = $("optout-tbody");
+    if (!optouts.length) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--text-soft);">Nenhum opt-out registrado.</td></tr>`;
+    } else {
+      tbody.innerHTML = optouts.map(o => `
+        <tr>
+          <td style="font-variant-numeric:tabular-nums;">${fmtPhone(o.phone)}</td>
+          <td style="font-size:11.5px;color:var(--text-mut);">${fmtDateTime(o.opted_out_at)}</td>
+          <td style="font-size:11.5px;color:var(--text-mut);">${esc(o.reason || "—")}</td>
+          <td><button class="btn btn-ghost" style="font-size:11px;padding:4px 9px;" data-optout-del="${esc(o.phone)}">Remover</button></td>
+        </tr>`).join("");
+    }
+  } catch(e) {
+    toast("Erro ao carregar configurações", "err");
+  }
+}
+
+async function saveConfig() {
+  const data = {
+    base_price:        $("cfg-base").value.trim(),
+    min_price:         $("cfg-min").value.trim(),
+    video_base_price:  $("cfg-video").value.trim(),
+    bulk_threshold:    $("cfg-bulk-thresh").value.trim(),
+    bulk_discount_pct: $("cfg-bulk-pct").value.trim(),
+    pix_key:           $("cfg-pix").value.trim(),
+  };
+  // Remove empty
+  Object.keys(data).forEach(k => { if (!data[k]) delete data[k]; });
+  const btn = $("btn-save-config");
+  btn.disabled = true; btn.textContent = "Salvando…";
+  try {
+    const r = await fetch("/api/pricing", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    if (!r.ok) throw new Error("Falha ao salvar");
+    toast("Configurações salvas! Preços atualizados em até 60s no bot.", "ok");
+  } catch(e) { toast(e.message || "Erro ao salvar", "err"); }
+  finally { btn.disabled = false; btn.textContent = "Salvar configurações"; }
+}
+
+$("btn-save-config").addEventListener("click", saveConfig);
+$("btn-reload-config").addEventListener("click", loadConfig);
+
+// Opt-out delete delegation
+$("optout-tbody").addEventListener("click", async e => {
+  const btn = e.target.closest("[data-optout-del]");
+  if (!btn) return;
+  const phone = btn.dataset.optoutDel;
+  if (!confirm(`Remover ${fmtPhone(phone)} da lista de opt-out? O bot voltará a responder.`)) return;
+  try {
+    await fetch(`/api/optout/${phone}`, { method: "DELETE" });
+    toast("Opt-out removido", "ok");
+    await loadConfig();
+  } catch { toast("Erro ao remover opt-out", "err"); }
+});
+
+/* ═══════════════════════════════════════════════════════════════════
+   📋 AUDITORIA
+   ═══════════════════════════════════════════════════════════════════ */
+
+let _auditSnap = "";
+let _auditInterval = null;
+
+async function loadAudit() {
+  const action = $("audit-filter-action")?.value.trim() || "";
+  const phone  = $("audit-filter-phone")?.value.trim()  || "";
+  let url = "/api/audit?limit=100";
+  if (action) url += `&action=${encodeURIComponent(action)}`;
+  if (phone)  url += `&phone=${encodeURIComponent(phone)}`;
+  try {
+    const r = await fetch(url);
+    const rows = await r.json();
+    const snap = JSON.stringify(rows.map(r => r.id));
+    if (snap === _auditSnap) return;
+    _auditSnap = snap;
+    const tbody = $("audit-tbody");
+    const cnt = $("audit-count");
+    if (cnt) cnt.textContent = rows.length + " registros";
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-soft);">Nenhum evento encontrado.</td></tr>`;
+      return;
+    }
+    const _ACTION_EMOJI = {
+      bot_paused:            "⏸",
+      bot_resumed:           "▶",
+      manual_message_sent:   "✉️",
+      pagamento_confirmado:  "💰",
+      prospect_disparado:    "🚀",
+      prospect_deleted:      "🗑",
+      optout_auto:           "🔕",
+      optout_added:          "🔕",
+      optout_removed:        "🔔",
+      portfolio_adicionado:  "🖼️",
+      portfolio_removido:    "🗑",
+      portfolio_toggle:      "🔄",
+      pricing_updated:       "💲",
+    };
+    tbody.innerHTML = rows.map(row => {
+      const emoji = _ACTION_EMOJI[row.action] || "•";
+      let details = "";
+      try { details = JSON.stringify(JSON.parse(row.details || "{}"), null, 0).replace(/[{}\"]/g,"").slice(0,80); } catch {}
+      return `<tr>
+        <td style="font-size:11px;color:var(--text-mut);white-space:nowrap;">${fmtDateTime(row.created_at)}</td>
+        <td><span class="audit-action">${emoji} ${esc(row.action)}</span></td>
+        <td style="font-size:11.5px;">${esc(row.actor || "—")}</td>
+        <td style="font-size:11.5px;font-variant-numeric:tabular-nums;">${row.phone ? fmtPhone(row.phone) : "—"}</td>
+        <td class="audit-details" title="${esc(details)}">${esc(details)}</td>
+      </tr>`;
+    }).join("");
+  } catch(e) {
+    toast("Erro ao carregar auditoria", "err");
+  }
+}
+
+// Auto-refresh a cada 10s quando aba ativa
+function _startAuditRefresh() {
+  if (!_auditInterval) _auditInterval = setInterval(() => {
+    if (_activeTab === "auditoria") loadAudit();
+  }, 10000);
+}
+_startAuditRefresh();
+
+$("btn-reload-audit")?.addEventListener("click", () => { _auditSnap = ""; loadAudit(); });
+$("audit-filter-action")?.addEventListener("input", () => { _auditSnap = ""; loadAudit(); });
+$("audit-filter-phone")?.addEventListener("input",  () => { _auditSnap = ""; loadAudit(); });
+
+
+/* ─── A/B Teste ─────────────────────────────────────────────────────── */
+const _EXP_LABELS = {
+  "free_offer_framing":      "🎁 Framing da oferta grátis",
+  "briefing_opener":         "💬 Abertura do briefing",
+  "orcamento_apresentacao":  "💲 Apresentação do orçamento",
+  "objecao_preco_1":         "🛡️ 1ª objeção de preço",
+};
+
+async function loadABTests() {
+  const container = $("ab-experiments");
+  if (!container) return;
+  try {
+    const r = await fetch("/api/ab-stats");
+    const rows = await r.json();
+    if (!rows.length) {
+      container.innerHTML = `<p style="color:var(--text-soft);text-align:center;padding:32px;">
+        Nenhum dado ainda. Experimentos começam a registrar assim que clientes forem atendidos.</p>`;
+      return;
+    }
+
+    // Agrupa por experimento
+    const byExp = {};
+    for (const row of rows) {
+      if (!byExp[row.experiment]) byExp[row.experiment] = [];
+      byExp[row.experiment].push(row);
+    }
+
+    let html = "";
+    for (const [exp, variants] of Object.entries(byExp)) {
+      const expLabel = _EXP_LABELS[exp] || exp;
+      const best = variants.filter(v => v.win_rate != null)
+                           .reduce((a, b) => (b.win_rate > (a?.win_rate ?? -1) ? b : a), null);
+
+      html += `<div style="margin-bottom:28px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <h3 style="margin:0;font-size:14px;font-weight:700;">${esc(expLabel)}</h3>
+          <span style="font-size:11px;color:var(--text-soft);">${variants.length} variante(s)</span>
+          <button class="btn btn-ghost" style="font-size:11px;padding:2px 8px;"
+            onclick="resetABExp('${esc(exp)}')">↺ Resetar</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;">`;
+
+      for (const v of variants) {
+        const isBest  = best && v.variant_key === best.variant_key && v.win_rate != null;
+        const inactive = !v.active;
+        const winPct   = v.win_rate != null ? v.win_rate.toFixed(1) + "%" : "—";
+        const bar      = v.win_rate != null
+          ? `<div style="background:var(--accent-light,#e0f0ff);border-radius:4px;height:6px;margin-top:6px;">
+               <div style="background:${isBest?'var(--success,#22c55e)':'var(--accent)'};width:${Math.min(100,v.win_rate)}%;height:100%;border-radius:4px;"></div>
+             </div>` : "";
+        html += `<div style="border:1px solid var(--border);border-radius:10px;padding:14px;
+                   background:${inactive?'var(--bg-disabled,#f5f5f5)':isBest?'var(--success-bg,#f0fff4)':'var(--surface)'};
+                   opacity:${inactive?'0.6':'1'}">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+            ${isBest ? '<span style="font-size:14px;">🏆</span>' : ''}
+            ${inactive ? '<span style="font-size:11px;color:#999;">[inativa]</span>' : ''}
+            <strong style="font-size:13px;">${esc(v.label)}</strong>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-soft);margin-bottom:8px;font-style:italic;">
+            <code style="font-size:10.5px;background:var(--bg-code,#f0f0f0);padding:1px 4px;border-radius:3px;">${esc(v.variant_key)}</code>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;font-size:11.5px;">
+            <div style="text-align:center;">
+              <div style="font-size:17px;font-weight:700;color:var(--success,#16a34a);">${v.wins||0}</div>
+              <div style="color:var(--text-soft);">wins</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:17px;font-weight:700;color:var(--err,#dc2626);">${v.losses||0}</div>
+              <div style="color:var(--text-soft);">losses</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:17px;font-weight:700;color:var(--text-soft);">${v.pending||0}</div>
+              <div style="color:var(--text-soft);">pend.</div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;">
+            <span style="font-weight:700;color:${isBest?'var(--success,#16a34a)':'inherit'};">Taxa: ${winPct}</span>
+            <span style="color:var(--text-soft);">${v.total||0} uso(s)</span>
+          </div>
+          ${bar}
+        </div>`;
+      }
+
+      html += `</div></div>`;
+    }
+
+    container.innerHTML = html;
+  } catch(e) {
+    container.innerHTML = `<p style="color:var(--err,#dc2626);">Erro ao carregar dados A/B.</p>`;
+    console.error(e);
+  }
+}
+
+async function resetABExp(experiment) {
+  if (!confirm(`Reativar todas as variantes do experimento "${experiment}"?`)) return;
+  try {
+    const r = await fetch("/api/ab-stats/reset", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ experiment }),
+    });
+    if (r.ok) { toast("Variantes reativadas!"); loadABTests(); }
+    else       toast("Erro ao resetar experimento", "err");
+  } catch(e) { toast("Erro de rede", "err"); }
+}
+
+$("btn-reload-ab")?.addEventListener("click", loadABTests);
+
+
+/* ─── Wire up events ────────────────────────────────────────────────── */
+const dz = $("dropzone"), fileInput = $("file-input");
+dz.addEventListener("click", () => fileInput.click());
+dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("drag"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+dz.addEventListener("drop", e => {
+  e.preventDefault(); dz.classList.remove("drag");
+  if (e.dataTransfer.files.length) setUploadFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener("change", () => {
+  if (fileInput.files.length) setUploadFile(fileInput.files[0]);
+});
+$("preview-clear").addEventListener("click", () => {
+  uploadFile = null;
+  $("preview").classList.remove("show");
+  $("dropzone").style.display = "";
+  $("file-input").value = "";
+  $("up-confirm").disabled = true;
+});
+$("up-cancel").addEventListener("click", closeUpload);
+$("up-confirm").addEventListener("click", submitUpload);
+$("aj-cancel").addEventListener("click", closeAjuste);
+$("aj-confirm").addEventListener("click", submitAjuste);
+
+// fecha modal clicando no fundo / Esc
+[["ov-upload", closeUpload], ["ov-ajuste", closeAjuste]].forEach(([id, fn]) => {
+  $(id).addEventListener("click", e => { if (e.target.id === id) fn(); });
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeUpload(); closeAjuste(); closeConversation(); }
+});
+
+/* ─── Polling loop ──────────────────────────────────────────────────── */
+async function tick() {
+  try {
+    await Promise.all([
+      loadBoard(),
+      loadFeed(),
+      loadStats(),
+      loadProspects(),   // atualiza badge de pendentes em background
+    ]);
+    setConnection(true);
+  } catch (e) {
+    setConnection(false);
+  }
+}
+
+// Export CSV
+$("btn-export").addEventListener("click", () => {
+  window.open("/api/export/financeiro", "_blank");
+});
+
+loadHealth();
+tick();
+setInterval(tick, 3000);
+setInterval(loadHealth, 30000);
+
+/* ── Monitor toggle (recolher/expandir painel de conversas) ── */
+(function() {
+  const panel  = $("monitor-panel");
+  const btn    = $("monitor-toggle");
+  const STORE  = "monitor_collapsed";
+  let collapsed = localStorage.getItem(STORE) === "1";
+
+  function apply() {
+    if (collapsed) {
+      panel.classList.add("collapsed");
+      btn.textContent = "▶";
+      btn.title = "Expandir painel";
+    } else {
+      panel.classList.remove("collapsed");
+      btn.textContent = "◀";
+      btn.title = "Recolher painel";
+    }
+  }
+
+  btn.addEventListener("click", () => {
+    collapsed = !collapsed;
+    localStorage.setItem(STORE, collapsed ? "1" : "0");
+    apply();
+  });
+
+  apply();
+})();
+</script>
+
+<!-- ─── Modal Antes/Depois ───────────────────────────────────────────── -->
+<div class="ab-modal-overlay" id="ab-modal-overlay">
+  <div class="ab-modal">
+    <h3>📸 Abordagem Antes / Depois</h3>
+    <p style="font-size:12.5px;color:var(--text-mut);">
+      Suba a foto <b>Antes</b> (tirada do Instagram da pessoa) e a foto <b>Depois</b> (gerada pela IA).
+      No disparo, o sistema envia a mensagem + as 2 fotos separadas.
+    </p>
+
+    <div class="ab-row">
+      <!-- Antes -->
+      <div class="ab-upload-box" id="ab-box-antes" onclick="$('ab-input-antes').click()">
+        <div class="ab-label">📷 Antes</div>
+        <div class="ab-hint">Foto original do cliente</div>
+        <input type="file" id="ab-input-antes" accept="image/*">
+        <img class="ab-preview" id="ab-prev-antes" alt="preview antes">
+      </div>
+
+      <!-- Depois -->
+      <div class="ab-upload-box" id="ab-box-depois" onclick="$('ab-input-depois').click()">
+        <div class="ab-label">✨ Depois</div>
+        <div class="ab-hint">Foto gerada pela ImagenAI</div>
+        <input type="file" id="ab-input-depois" accept="image/*">
+        <img class="ab-preview" id="ab-prev-depois" alt="preview depois">
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
+      <button class="btn btn-ghost" onclick="closeAbModal()">Cancelar</button>
+      <button class="btn btn-primary" id="btn-ab-salvar">💾 Salvar imagens</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── Antes/Depois ──────────────────────────────────────────────────────── */
+let _abPid = null;
+
+function openAbModal(pid) {
+  _abPid = pid;
+  // Limpa estado anterior
+  $("ab-input-antes").value = $("ab-input-depois").value = "";
+  $("ab-prev-antes").classList.remove("loaded");
+  $("ab-prev-depois").classList.remove("loaded");
+  $("ab-modal-overlay").classList.add("open");
+
+  // Se já tem fotos salvas, mostra as prévias
+  const imgA = $("ab-prev-antes");
+  imgA.src = `/api/prospects/${pid}/img_antes?t=${Date.now()}`;
+  imgA.onload  = () => imgA.classList.add("loaded");
+  imgA.onerror = () => {};
+
+  const imgD = $("ab-prev-depois");
+  imgD.src = `/api/prospects/${pid}/img_depois?t=${Date.now()}`;
+  imgD.onload  = () => imgD.classList.add("loaded");
+  imgD.onerror = () => {};
+}
+
+function closeAbModal() {
+  $("ab-modal-overlay").classList.remove("open");
+  _abPid = null;
+}
+
+function _previewFile(inputId, previewId) {
+  const file = $(inputId).files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const img = $(previewId);
+  img.src = url;
+  img.classList.add("loaded");
+}
+
+$("ab-input-antes").addEventListener("change",  () => _previewFile("ab-input-antes",  "ab-prev-antes"));
+$("ab-input-depois").addEventListener("change", () => _previewFile("ab-input-depois", "ab-prev-depois"));
+
+$("btn-ab-salvar").addEventListener("click", async () => {
+  if (!_abPid) return;
+  const fileA = $("ab-input-antes").files[0];
+  const fileD = $("ab-input-depois").files[0];
+  if (!fileA || !fileD) { toast("Suba as duas imagens (Antes e Depois)", "err"); return; }
+
+  const btn = $("btn-ab-salvar");
+  btn.disabled = true; btn.textContent = "Gerando…";
+
+  try {
+    const fd = new FormData();
+    fd.append("antes",  fileA);
+    fd.append("depois", fileD);
+    const r    = await fetch(`/api/prospects/${_abPid}/upload_antes_depois`, { method: "POST", body: fd });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || "Erro");
+
+    toast("Imagens salvas! Agora é só disparar.", "ok");
+
+    // Atualiza prévias
+    const imgA = $("ab-prev-antes");
+    imgA.src = `/api/prospects/${_abPid}/img_antes?t=${Date.now()}`;
+    imgA.onload = () => imgA.classList.add("loaded");
+    const imgD = $("ab-prev-depois");
+    imgD.src = `/api/prospects/${_abPid}/img_depois?t=${Date.now()}`;
+    imgD.onload = () => imgD.classList.add("loaded");
+
+    _prospectsSnap = "";
+    await loadProspects();
+  } catch(e) {
+    toast(e.message || "Erro ao salvar imagens", "err");
+  } finally {
+    btn.disabled = false; btn.textContent = "💾 Salvar e gerar comparação";
+  }
+});
+
+// Fecha ao clicar fora
+$("ab-modal-overlay").addEventListener("click", e => {
+  if (e.target === $("ab-modal-overlay")) closeAbModal();
+});
+</script>
+</body>
+</html>

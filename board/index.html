@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ImagenAI Board</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .stats div {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-badge {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .board {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding-bottom: 20px;
+        }
+
+        .board::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .board::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+        }
+
+        .board::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3);
+            border-radius: 4px;
+        }
+
+        .board::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,255,255,0.5);
+        }
+
+        .column {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            flex: 0 0 380px;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .column-header {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            color: #333;
+        }
+
+        .column-pronto .column-header {
+            border-bottom-color: #ffc107;
+        }
+
+        .column-ajuste .column-header {
+            border-bottom-color: #ff6b6b;
+        }
+
+        .column-entregue .column-header {
+            border-bottom-color: #51cf66;
+        }
+
+        .cards {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+
+        .cards::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .cards::-webkit-scrollbar-track {
+            background: #f0f0f0;
+            border-radius: 3px;
+        }
+
+        .cards::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+
+        .cards::-webkit-scrollbar-thumb:hover {
+            background: #aaa;
+        }
+
+        .card {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .card-id {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .card-phone {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .card-cliente {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .card-prompt {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 8px;
+            font-size: 12px;
+            color: #555;
+            margin-bottom: 8px;
+            max-height: 60px;
+            overflow-y: auto;
+            font-family: monospace;
+        }
+
+        .card-image-ref {
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 8px;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .card-image-ref:hover {
+            color: #667eea;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-upload {
+            background: #51cf66;
+            color: white;
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .btn-upload:hover {
+            background: #40c057;
+        }
+
+        .btn-ajuste {
+            background: #ff6b6b;
+            color: white;
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .btn-ajuste:hover {
+            background: #fa5252;
+        }
+
+        .btn-copy {
+            background: #667eea;
+            color: white;
+            padding: 6px 8px;
+        }
+
+        .btn-copy:hover {
+            background: #5568d3;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: monospace;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-submit {
+            flex: 1;
+            background: #667eea;
+            color: white;
+            padding: 10px;
+        }
+
+        .btn-submit:hover {
+            background: #5568d3;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            background: #ddd;
+            color: #333;
+            padding: 10px;
+        }
+
+        .btn-cancel:hover {
+            background: #ccc;
+        }
+
+        .feedback-section {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 4px;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #856404;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .board {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎨 ImagenAI Board</h1>
+            <div class="stats">
+                <div>Pronto: <span class="stat-badge" id="stat-pronto">0</span></div>
+                <div>Ajuste: <span class="stat-badge" id="stat-ajuste">0</span></div>
+                <div>Entregue: <span class="stat-badge" id="stat-entregue">0</span></div>
+            </div>
+        </header>
+
+        <div class="board">
+            <!-- Coluna: Pronto para Gerar -->
+            <div class="column column-pronto">
+                <div class="column-header">📋 Pronto para Gerar</div>
+                <div class="cards" id="column-pronto"></div>
+            </div>
+
+            <!-- Coluna: Em Ajuste -->
+            <div class="column column-ajuste">
+                <div class="column-header">🔄 Em Ajuste</div>
+                <div class="cards" id="column-ajuste"></div>
+            </div>
+
+            <!-- Coluna: Pronto para Enviar -->
+            <div class="column column-entregue">
+                <div class="column-header">✅ Pronto para Enviar</div>
+                <div class="cards" id="column-entregue"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Upload de Imagem -->
+    <div class="modal" id="modal-upload">
+        <div class="modal-content">
+            <div class="modal-header">Upload da Imagem Gerada</div>
+            <div class="form-group">
+                <label>URL da Imagem (após gerar no Magnific):</label>
+                <input type="text" id="upload-url" placeholder="https://...">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-submit" onclick="saveUpload()">Confirmar Upload</button>
+                <button class="btn-cancel" onclick="closeModal('modal-upload')">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Ajuste -->
+    <div class="modal" id="modal-ajuste">
+        <div class="modal-content">
+            <div class="modal-header">Registrar Ajuste</div>
+            <div class="form-group">
+                <label>Feedback do Cliente:</label>
+                <textarea id="ajuste-feedback" placeholder="Ex: 'Aumenta o contraste', 'Muda as cores para azul'"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Novo Prompt (baseado no feedback):</label>
+                <textarea id="ajuste-prompt" placeholder="Descrever o prompt atualizado em inglês"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-submit" onclick="saveAjuste()">Confirmar Ajuste</button>
+                <button class="btn-cancel" onclick="closeModal('modal-ajuste')">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentCardId = null;
+
+        // Busca e renderiza o board
+        async function loadBoard() {
+            try {
+                const res = await fetch('/api/board');
+                const board = await res.json();
+
+                renderColumn('pronto', board.pronto);
+                renderColumn('ajuste', board.ajuste);
+                renderColumn('entregue', board.entregue);
+
+                // Atualiza stats
+                document.getElementById('stat-pronto').textContent = board.pronto.length;
+                document.getElementById('stat-ajuste').textContent = board.ajuste.length;
+                document.getElementById('stat-entregue').textContent = board.entregue.length;
+            } catch (error) {
+                console.error('Erro ao carregar board:', error);
+            }
+        }
+
+        function renderColumn(status, cards) {
+            const column = document.getElementById(`column-${status}`);
+            if (!cards || cards.length === 0) {
+                column.innerHTML = '<div class="empty-state">Nenhum card</div>';
+                return;
+            }
+
+            column.innerHTML = cards.map(card => `
+                <div class="card">
+                    <div class="card-id">#${card.id} | ${new Date(card.created_at).toLocaleDateString()}</div>
+                    <div class="card-phone">📱 ${card.phone}</div>
+                    <div class="card-cliente">👤 ${card.cliente_nome || 'Cliente'}</div>
+                    <div class="card-image-ref" onclick="openImage('${card.imagem_referencia_url}')">🖼️ Ver referência</div>
+                    <div class="card-prompt">${card.prompt}</div>
+                    ${status === 'pronto' ? `
+                        <div class="card-actions">
+                            <button class="btn-copy" onclick="copyPrompt('${card.prompt}')">📋 Copiar Prompt</button>
+                            <button class="btn-upload" onclick="openUploadModal(${card.id})">📸 Imagem Gerada</button>
+                        </div>
+                    ` : ''}
+                    ${status === 'ajuste' ? `
+                        <div class="feedback-section">
+                            ${card.feedback_cliente ? `<strong>Feedback:</strong> ${card.feedback_cliente}` : ''}
+                            <br><strong>Novo Prompt:</strong> ${card.prompt}
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn-copy" onclick="copyPrompt('${card.prompt}')">📋 Copiar Prompt</button>
+                            <button class="btn-upload" onclick="openUploadModal(${card.id})">📸 Imagem Gerada</button>
+                        </div>
+                    ` : ''}
+                    ${status === 'entregue' && card.imagem_final_url ? `
+                        <div style="margin-top: 10px;">
+                            <img src="${card.imagem_final_url}" style="max-width: 100%; border-radius: 4px; margin-bottom: 10px;">
+                            <button class="btn-ajuste" onclick="openAjusteModal(${card.id})">🔄 Pedir Ajuste</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function copyPrompt(prompt) {
+            navigator.clipboard.writeText(prompt);
+            alert('Prompt copiado!');
+        }
+
+        function openImage(url) {
+            window.open(url, '_blank');
+        }
+
+        function openUploadModal(cardId) {
+            currentCardId = cardId;
+            document.getElementById('upload-url').value = '';
+            document.getElementById('modal-upload').classList.add('active');
+        }
+
+        function openAjusteModal(cardId) {
+            currentCardId = cardId;
+            document.getElementById('ajuste-feedback').value = '';
+            document.getElementById('ajuste-prompt').value = '';
+            document.getElementById('modal-ajuste').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        async function saveUpload() {
+            const url = document.getElementById('upload-url').value;
+            if (!url) {
+                alert('Digite a URL da imagem');
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/cards/${currentCardId}/upload`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ imagem_final_url: url })
+                });
+
+                if (res.ok) {
+                    alert('Imagem salva!');
+                    closeModal('modal-upload');
+                    loadBoard();
+                }
+            } catch (error) {
+                alert('Erro ao salvar: ' + error);
+            }
+        }
+
+        async function saveAjuste() {
+            const feedback = document.getElementById('ajuste-feedback').value;
+            const prompt = document.getElementById('ajuste-prompt').value;
+
+            if (!feedback || !prompt) {
+                alert('Preencha feedback e novo prompt');
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/cards/${currentCardId}/ajuste`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ feedback, novo_prompt: prompt })
+                });
+
+                if (res.ok) {
+                    alert('Ajuste registrado!');
+                    closeModal('modal-ajuste');
+                    loadBoard();
+                }
+            } catch (error) {
+                alert('Erro ao registrar: ' + error);
+            }
+        }
+
+        // Carrega board a cada 3 segundos
+        loadBoard();
+        setInterval(loadBoard, 3000);
+    </script>
+</body>
+</html>

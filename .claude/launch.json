@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "imagenai-board",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["run_board.py"],
+      "port": 8001
+    },
+    {
+      "name": "landing-page",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8080"],
+      "port": 8080
+    }
+  ]
+}

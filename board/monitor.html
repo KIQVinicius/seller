@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ImagenAI Monitor - Tempo Real</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Monaco', 'Courier New', monospace;
+            background: #0a0e27;
+            color: #e0e0e0;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .status-bar {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #51cf66;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.9);
+            margin-top: 8px;
+        }
+
+        /* === WORKFLOW ANIMATION === */
+        .workflow-section {
+            background: #1a1f3a;
+            border: 1px solid #2a3a5a;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .workflow-title {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 15px;
+            color: #667eea;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .workflow-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .flow-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            min-width: 100px;
+        }
+
+        .step-icon {
+            font-size: 32px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .step-icon.active {
+            animation: pulse-icon 0.6s ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes pulse-icon {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        .step-label {
+            font-size: 11px;
+            text-align: center;
+            color: #b8c5d6;
+            max-width: 100px;
+        }
+
+        .step-label.working {
+            color: #ffc107;
+            font-weight: bold;
+        }
+
+        .arrow {
+            font-size: 24px;
+            color: #667eea;
+            animation: pulse-arrow 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-arrow {
+            0% { transform: translateX(0); opacity: 0.5; }
+            50% { transform: translateX(6px); opacity: 1; }
+            100% { transform: translateX(0); opacity: 0.5; }
+        }
+
+        /* === MESSAGE BUBBLES === */
+        .messages-section {
+            background: #1a1f3a;
+            border: 1px solid #2a3a5a;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .message-bubble {
+            margin-bottom: 12px;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            line-height: 1.4;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-bubble.user {
+            background: #667eea;
+            color: #fff;
+            margin-left: auto;
+            max-width: 70%;
+            text-align: right;
+        }
+
+        .message-bubble.agent {
+            background: #764ba2;
+            color: #fff;
+            max-width: 70%;
+        }
+
+        .message-bubble.system {
+            background: #2a3a5a;
+            color: #ffc107;
+            margin: 8px auto;
+            text-align: center;
+            max-width: 90%;
+            font-weight: bold;
+        }
+
+        .message-time {
+            font-size: 10px;
+            opacity: 0.7;
+            margin-top: 4px;
+        }
+
+        /* === AGENTS GRID === */
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .agent-card {
+            background: linear-gradient(135deg, #1a1f3a 0%, #2a3a5a 100%);
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .agent-card.active {
+            border-color: #ffc107;
+            box-shadow: 0 0 20px rgba(255, 193, 7, 0.4);
+            transform: scale(1.05);
+        }
+
+        .agent-emoji {
+            font-size: 28px;
+            display: block;
+            margin-bottom: 6px;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        .agent-card.active .agent-emoji {
+            animation: bounce-fast 0.4s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @keyframes bounce-fast {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .agent-name {
+            font-size: 12px;
+            font-weight: bold;
+            color: #e0e0e0;
+            margin-bottom: 4px;
+        }
+
+        .agent-status {
+            font-size: 10px;
+            color: #b8c5d6;
+        }
+
+        .agent-status.working {
+            color: #ffc107;
+            font-weight: bold;
+        }
+
+        /* === LOG SECTION === */
+        .log-section {
+            background: #1a1f3a;
+            border: 1px solid #2a3a5a;
+            border-radius: 8px;
+            padding: 15px;
+            max-height: 250px;
+            overflow-y: auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .log-line {
+            padding: 6px;
+            margin-bottom: 4px;
+            background: #0f1426;
+            border-left: 3px solid #667eea;
+            border-radius: 2px;
+            font-size: 11px;
+            line-height: 1.3;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .log-line.success {
+            border-left-color: #51cf66;
+            color: #51cf66;
+        }
+
+        .log-line.agent {
+            border-left-color: #ffc107;
+            color: #ffc107;
+        }
+
+        .log-line.error {
+            border-left-color: #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .timestamp {
+            color: #7a8aa0;
+            font-size: 10px;
+            margin-right: 6px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #7a8aa0;
+            padding: 15px;
+            font-style: italic;
+        }
+
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .agents-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .agents-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .workflow-container {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 ImagenAI Monitor - Tempo Real</h1>
+            <div class="status-bar">
+                <div class="status-item">
+                    <div class="status-dot"></div>
+                    Bot WhatsApp ativo
+                </div>
+                <div class="status-item">
+                    <div class="status-dot"></div>
+                    Board local
+                </div>
+                <div class="status-item">
+                    <span id="uptime">⏱️ Uptime: 0s</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-number" id="stat-clientes">0</div>
+                <div class="stat-label">Clientes Ativos</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="stat-mensagens">0</div>
+                <div class="stat-label">Mensagens Processadas</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="stat-cards">0</div>
+                <div class="stat-label">Cards Criados</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="stat-fechados">0</div>
+                <div class="stat-label">Pedidos Fechados</div>
+            </div>
+        </div>
+
+        <!-- WORKFLOW ANIMATION -->
+        <div class="workflow-section">
+            <div class="workflow-title">📊 Fluxo em Tempo Real</div>
+            <div class="workflow-container" id="workflow-container">
+                <div class="flow-step">
+                    <div class="step-icon">👤</div>
+                    <div class="step-label">Cliente Envia</div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="flow-step">
+                    <div class="step-icon">📥</div>
+                    <div class="step-label" id="step-triador">Triador Analisa</div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="flow-step">
+                    <div class="step-icon">📝</div>
+                    <div class="step-label" id="step-brief">Briefista Coleta</div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="flow-step">
+                    <div class="step-icon">✨</div>
+                    <div class="step-label" id="step-prompt">Gera Prompt</div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="flow-step">
+                    <div class="step-icon">📋</div>
+                    <div class="step-label">Board Pronto</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AGENTS IN ACTION -->
+        <div class="workflow-section">
+            <div class="workflow-title">🤖 Agentes Trabalhando</div>
+            <div class="agents-grid" id="agents-grid">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- MESSAGES FLOW -->
+        <div class="workflow-section">
+            <div class="workflow-title">💬 Conversas Recentes</div>
+            <div class="messages-section" id="messages-section">
+                <div class="empty">Aguardando primeiras mensagens...</div>
+            </div>
+        </div>
+
+        <!-- EVENT LOG -->
+        <div class="workflow-section">
+            <div class="workflow-title">📜 Log de Eventos (Últimos 20)</div>
+            <div class="log-section" id="log-events">
+                <div class="empty">Sistema pronto...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const startTime = Date.now();
+        const events = [];
+        const messages = [];
+        const agentsList = {
+            TRIADOR: { emoji: '👁️', role: 'Triador', desc: 'Analisando' },
+            RECEPCIONISTA: { emoji: '👋', role: 'Recepcionista', desc: 'Recebendo' },
+            BRIEFISTA: { emoji: '📝', role: 'Briefista', desc: 'Briefing' },
+            ORCAMENTISTA: { emoji: '💰', role: 'Orçamentista', desc: 'Orçando' },
+            PROMPT_ENGINEER: { emoji: '✨', role: 'Prompt Engineer', desc: 'Gerando' },
+            NEGOCIADOR: { emoji: '🎯', role: 'Negociador', desc: 'Negociando' },
+            FECHADOR: { emoji: '🏁', role: 'Fechador', desc: 'Fechando' }
+        };
+        const activeAgents = new Map();
+        let messageCount = 0;
+        let cardCount = 0;
+        let closedCount = 0;
+        let clientCount = 0;
+
+        function initAgentsGrid() {
+            const grid = document.getElementById('agents-grid');
+            grid.innerHTML = Object.entries(agentsList).map(([key, agent]) => `
+                <div class="agent-card" id="agent-${key}">
+                    <span class="agent-emoji">${agent.emoji}</span>
+                    <div class="agent-name">${agent.role}</div>
+                    <div class="agent-status">Inativo</div>
+                </div>
+            `).join('');
+        }
+
+        function activateAgent(agentName, task) {
+            activeAgents.set(agentName, { task, startTime: Date.now() });
+            const card = document.getElementById(`agent-${agentName}`);
+            if (card) {
+                card.classList.add('active');
+                card.querySelector('.agent-status').textContent = task;
+                card.querySelector('.agent-status').classList.add('working');
+                setTimeout(() => {
+                    card.classList.remove('active');
+                    card.querySelector('.agent-status').textContent = 'Inativo';
+                    card.querySelector('.agent-status').classList.remove('working');
+                    activeAgents.delete(agentName);
+                }, 3000);
+            }
+        }
+
+        function addMessage(sender, text, type = 'agent') {
+            const msgDiv = document.getElementById('messages-section');
+
+            if (msgDiv.querySelector('.empty')) {
+                msgDiv.innerHTML = '';
+            }
+
+            const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            const bubble = document.createElement('div');
+            bubble.className = `message-bubble ${type}`;
+            bubble.innerHTML = `
+                <div>${text}</div>
+                <div class="message-time">${time}</div>
+            `;
+            msgDiv.appendChild(bubble);
+            msgDiv.scrollTop = msgDiv.scrollHeight;
+
+            // Mantém apenas últimas 10 mensagens
+            const bubbles = msgDiv.querySelectorAll('.message-bubble');
+            if (bubbles.length > 10) {
+                bubbles[0].remove();
+            }
+        }
+
+        function logEvent(message, type = 'info') {
+            const now = new Date();
+            const time = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            events.unshift({
+                time,
+                message,
+                type,
+                timestamp: now
+            });
+
+            if (events.length > 20) events.pop();
+
+            messageCount++;
+            updateLogDisplay();
+            updateStats();
+        }
+
+        function updateLogDisplay() {
+            const logDiv = document.getElementById('log-events');
+
+            if (events.length === 0) {
+                logDiv.innerHTML = '<div class="empty">Sistema pronto...</div>';
+                return;
+            }
+
+            logDiv.innerHTML = events.map(e => `
+                <div class="log-line ${e.type}">
+                    <span class="timestamp">[${e.time}]</span>
+                    <span>${e.message}</span>
+                </div>
+            `).join('');
+
+            logDiv.scrollTop = 0;
+        }
+
+        function updateStats() {
+            document.getElementById('stat-clientes').textContent = clientCount;
+            document.getElementById('stat-mensagens').textContent = messageCount;
+            document.getElementById('stat-cards').textContent = cardCount;
+            document.getElementById('stat-fechados').textContent = closedCount;
+        }
+
+        function updateUptime() {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const hours = Math.floor(elapsed / 3600);
+            const minutes = Math.floor((elapsed % 3600) / 60);
+            const seconds = elapsed % 60;
+
+            let uptime = '';
+            if (hours > 0) uptime += `${hours}h `;
+            if (minutes > 0) uptime += `${minutes}m `;
+            uptime += `${seconds}s`;
+
+            document.getElementById('uptime').textContent = `⏱️ Uptime: ${uptime}`;
+        }
+
+        // === WORKFLOW SIMULATION ===
+        function simulateWorkflow() {
+            const workflows = [
+                {
+                    client: '5511987654321',
+                    name: 'João Silva',
+                    sequence: [
+                        { delay: 0, agent: null, msg: '👤 Cliente envia briefing', type: 'user', log: 'Cliente 5511987654321 iniciou conversa' },
+                        { delay: 800, agent: 'TRIADOR', msg: 'TRIADOR: Analisando mensagem...', type: 'system', log: 'TRIADOR analisando qualificação' },
+                        { delay: 1600, agent: 'RECEPCIONISTA', msg: 'RECEPCIONISTA: Bem vindo! Como posso ajudar?', type: 'agent', log: 'RECEPCIONISTA iniciou atendimento' },
+                        { delay: 2400, agent: null, msg: '👤 Cliente descreve seu projeto...', type: 'user', log: 'Cliente enviou informações do projeto' },
+                        { delay: 3200, agent: 'BRIEFISTA', msg: 'BRIEFISTA: Coletando mais detalhes...', type: 'system', log: 'BRIEFISTA coletando requisitos' },
+                        { delay: 4400, agent: 'PROMPT_ENGINEER', msg: '✨ Gerando prompt otimizado...', type: 'system', log: 'PROMPT_ENGINEER gerando prompt criativo' },
+                        { delay: 5200, agent: null, msg: '📋 Card #1 criado no board PRONTO', type: 'system', log: 'Card #1 adicionado ao board (PRONTO)' },
+                        { delay: 6000, agent: null, msg: 'Aguardando você gerar no Magnific...', type: 'agent', log: 'Enviado para geração - aguardando imagem' },
+                    ]
+                },
+                {
+                    client: '5511912345678',
+                    name: 'Maria Santos',
+                    sequence: [
+                        { delay: 3000, agent: null, msg: '👤 Cliente envia imagem de referência', type: 'user', log: 'Cliente 5511912345678 enviou imagem ref' },
+                        { delay: 3800, agent: 'TRIADOR', msg: 'TRIADOR: Imagem recebida!', type: 'system', log: 'TRIADOR processando imagem de referência' },
+                        { delay: 4600, agent: 'BRIEFISTA', msg: 'BRIEFISTA: Extraindo estilo e conceito...', type: 'system', log: 'BRIEFISTA analisando referência visual' },
+                        { delay: 5600, agent: 'PROMPT_ENGINEER', msg: '✨ Criando prompt baseado na ref...', type: 'system', log: 'PROMPT_ENGINEER criando descrição otimizada' },
+                        { delay: 6400, agent: null, msg: '📋 Card #2 criado no board', type: 'system', log: 'Card #2 adicionado ao board (PRONTO)' },
+                    ]
+                },
+                {
+                    client: '5511998765432',
+                    name: 'Pedro Costa',
+                    sequence: [
+                        { delay: 8000, agent: null, msg: '👤 Cliente solicita ajuste', type: 'user', log: 'Cliente 5511998765432 pediu ajustes' },
+                        { delay: 8800, agent: 'NEGOCIADOR', msg: 'NEGOCIADOR: Entendido! Vamos melhorar...', type: 'system', log: 'NEGOCIADOR analisando feedback do cliente' },
+                        { delay: 9600, agent: 'PROMPT_ENGINEER', msg: '✨ Regenerando prompt com ajustes...', type: 'system', log: 'PROMPT_ENGINEER atualizando prompt' },
+                        { delay: 10400, agent: null, msg: '📋 Card #2 movido para AJUSTE', type: 'system', log: 'Card movido para coluna de ajuste' },
+                    ]
+                }
+            ];
+
+            function runWorkflow(workflow, startDelay = 0) {
+                workflow.sequence.forEach(step => {
+                    setTimeout(() => {
+                        if (step.agent) {
+                            activateAgent(step.agent, step.agent.split('_')[0]);
+                        }
+                        addMessage(step.agent || 'SISTEMA', step.msg, step.type);
+                        logEvent(step.log, step.agent ? 'agent' : 'info');
+
+                        if (step.type === 'system' && step.msg.includes('Card')) {
+                            if (step.msg.includes('criado')) {
+                                cardCount++;
+                            } else if (step.msg.includes('FECHADO')) {
+                                closedCount++;
+                            }
+                        }
+                    }, startDelay + step.delay);
+                });
+            }
+
+            // Inicia workflows em sequência
+            workflows.forEach((workflow, idx) => {
+                clientCount++;
+                runWorkflow(workflow, idx * 12000);
+            });
+
+            // Repete simulation a cada 40 segundos
+            setTimeout(simulateWorkflow, 40000);
+        }
+
+        // === INIT ===
+        initAgentsGrid();
+        logEvent('Monitor iniciado com sucesso', 'success');
+        logEvent('Z-API conectado no número 5511975637189', 'success');
+        logEvent('Board local rodando em http://localhost:8001', 'info');
+        logEvent('Aguardando mensagens de clientes...', 'info');
+
+        // Atualiza stats e uptime
+        setInterval(() => {
+            updateStats();
+            updateUptime();
+        }, 1000);
+
+        // Inicia simulação de workflows
+        simulateWorkflow();
+    </script>
+</body>
+</html>
